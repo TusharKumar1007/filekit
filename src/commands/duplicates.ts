@@ -20,26 +20,29 @@ export async function getDuplicates(path: string): Promise<DuplicatesMap> {
       withFileTypes: true,
     });
 
-    for (const dir of cur_dir) {
-      const currentPath = Path.join(fullPath, dir.name);
-
-      if (dir.isDirectory()) {
-        const nestedDuplicates = await getDuplicates(currentPath);
-
-        for (const [hash, files] of nestedDuplicates) {
-          if (duplicates.has(hash)) {
-            duplicates.get(hash)!.push(...files);
-          } else {
-            duplicates.set(hash, [...files]);
-          }
+    const results = await Promise.all(
+      cur_dir.map(async (dir) => {
+        const currentPath = Path.join(fullPath, dir.name);
+        if (dir.isDirectory()) {
+          return await getDuplicates(currentPath);
         }
-      } else if (dir.isFile()) {
-        const hash = await getHash(currentPath);
 
+        if (dir.isFile()) {
+          const hash = await getHash(currentPath);
+
+          return new Map([[hash, [currentPath]]]);
+        }
+
+        return new Map();
+      }),
+    );
+    
+    for (const result of results) {
+      for (const [hash, files] of result) {
         if (duplicates.has(hash)) {
-          duplicates.get(hash)!.push(currentPath);
+          duplicates.get(hash)!.push(...files);
         } else {
-          duplicates.set(hash, [currentPath]);
+          duplicates.set(hash, [...files]);
         }
       }
     }
