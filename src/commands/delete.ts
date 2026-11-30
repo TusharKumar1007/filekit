@@ -1,9 +1,11 @@
 import fs from "node:fs/promises";
 import Path from "node:path";
+import readline from "node:readline/promises";
+import { stdin, stdout } from "node:process";
 import { IsParent } from "../utility/utility.js";
 import { errorC, linksOrInfoC, sucessC, warningC } from "../utility/colors.js";
 
-export async function clear(path: string) {
+export async function clear(path: string, options: { yes: boolean }) {
   try {
     if (!path || !path.trim()) {
       throw new Error("Please provide a valid path.");
@@ -49,11 +51,26 @@ export async function clear(path: string) {
       warningC(`'${linksOrInfoC(full_path, true)}' is already empty.`);
       return;
     }
-
+    const res1 = readline.createInterface({
+      input: stdin,
+      output: stdout,
+    });
     for (const item of entries) {
       const new_path = Path.join(full_path, item);
-      await fs.rm(new_path, { recursive: true });
+      if (options.yes) {
+        await fs.rm(new_path, { recursive: true });
+      } else {
+        const userRes = await res1.question(
+          `Do you want to clear: ${linksOrInfoC(new_path, true)} (y/n):`,
+        );
+        if (userRes.toLowerCase() === "y") {
+          await fs.rm(new_path, { recursive: true });
+        } else {
+          warningC(`Operation rejected for: ${linksOrInfoC(new_path, true)}`);
+        }
+      }
     }
+    res1.close();
 
     sucessC(`Folder cleared at '${linksOrInfoC(full_path, true)}'`);
   } catch (e) {
@@ -62,7 +79,7 @@ export async function clear(path: string) {
   }
 }
 
-export async function deleteAt(path: string) {
+export async function deleteAt(path: string, options: { yes: boolean }) {
   try {
     if (!path || !path.trim()) {
       throw new Error("Please provide a valid path.");
@@ -100,11 +117,27 @@ export async function deleteAt(path: string) {
       );
     }
 
-    await fs.rm(full_path, { recursive: true });
+    if (options.yes) {
+      await fs.rm(full_path, { recursive: true });
 
-    sucessC(`Deleted '${linksOrInfoC(full_path, true)}'`);
+      sucessC(`Deleted '${linksOrInfoC(full_path, true)}'`);
+      return true;
+    }
+    const res1 = readline.createInterface({
+      input: stdin,
+      output: stdout,
+    });
 
-    return true;
+    const userRes = (await res1.question(`Are you sure (y/n)`)).trim();
+    if (userRes.toLowerCase() === "y") {
+      await fs.rm(full_path, { recursive: true });
+
+      sucessC(`Deleted '${linksOrInfoC(full_path, true)}'`);
+    } else {
+      warningC(`Operation rejected!`);
+    }
+    res1.close();
+    return userRes.toLowerCase() === "y";
   } catch (e: any) {
     if (e.code === "ENOENT") {
       errorC(`Error: Invalid path '${e.path}'`);

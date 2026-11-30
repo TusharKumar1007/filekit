@@ -118,10 +118,11 @@ program
   .command("clear")
   .description(commandListObj.clear)
   .argument("<path>", "Path to the folder you want to clear.")
+  .option("--yes", "Clears without question")
   .option("--time", "outputs Execution time")
   .action(async (filepath, options) => {
     await measureTime(async () => {
-      await clear(filepath);
+      await clear(filepath, options);
     }, options.time);
   });
 
@@ -129,10 +130,11 @@ program
   .command("delete")
   .description(commandListObj.delete)
   .argument("<path>", "Path to the folder you want to delete.")
+  .option("--yes", "Deletes without Question")
   .option("--time", "outputs Execution time")
   .action(async (filepath, options) => {
     await measureTime(async () => {
-      await deleteAt(filepath);
+      await deleteAt(filepath, options);
     }, options.time);
   });
 program
@@ -235,7 +237,6 @@ program
   .action(async (path: string, option) => {
     await measureTime(async () => {
       const algo = option.md5 ? "md5" : option.sha512 ? "sha512" : "sha256";
-      
 
       await verifyHash(path, algo, option);
     }, option.time);
