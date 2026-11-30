@@ -10,8 +10,10 @@ import { move } from "./move.js";
 import { open, reveal } from "./open.js";
 import { printDirectory } from "./tree.js";
 import { measureTime } from "../utility/timer.js";
-import { errorC,linksOrInfoC, sucessC } from "../utility/colors.js";
+import { errorC, linksOrInfoC, sucessC } from "../utility/colors.js";
 import { getDuplicates, printDuplicateInfo } from "../commands/duplicates.js";
+import { Hash, verifyHash } from "./verify_hash.js";
+import path from "node:path";
 
 const program = new Command();
 
@@ -199,9 +201,43 @@ program
   .option("--time", "outputs Execution time")
   .action(async (path: string, option: { time: boolean }) => {
     await measureTime(async () => {
-      sucessC("finding duplicates...\n")
+      sucessC("finding duplicates...");
       const info = (await getDuplicates(path)) as DuplicatesMap;
       await printDuplicateInfo(info);
+    }, option.time);
+  });
+program
+  .command("hash")
+  .description(commandListObj.hash)
+  .argument("<path>", "Path to the file")
+  .option("--time", "outputs Execution time")
+  .option("--sha256", "Use SHA-256 algorithm")
+  .option("--sha512", "Use SHA-512 algorithm")
+  .option("--md5", "Use MD5 algorithm")
+  .action(async (path: string, option) => {
+    await measureTime(async () => {
+      const algo = option.md5 ? "md5" : option.sha512 ? "sha512" : "sha256";
+      await Hash(path, algo, true);
+    }, option.time);
+  });
+program
+  .command("verify")
+  .description(commandListObj.verify)
+  .argument("<path>", "Path to the file")
+  .requiredOption(
+    "--hash <hash>",
+    "takes in a hash after --hash. e.g --> --hash <qw234rrf....>",
+  )
+  .option("--time", "outputs Execution time")
+  .option("--sha256", "Use SHA-256 algorithm")
+  .option("--sha512", "Use SHA-512 algorithm")
+  .option("--md5", "Use MD5 algorithm")
+  .action(async (path: string, option) => {
+    await measureTime(async () => {
+      const algo = option.md5 ? "md5" : option.sha512 ? "sha512" : "sha256";
+      
+
+      await verifyHash(path, algo, option);
     }, option.time);
   });
 

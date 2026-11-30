@@ -1,20 +1,164 @@
 export const commandListObj = {
-  info: "Show meta data of file. (e.g size,modified at,created at,extention). e.g --> filekit info <FILEPATH>",
-  tree: "Prints all nested item in specified path in a tree format. e.g --> filekit tree <PATH>",
-  findin:
-    "finds files in a directory using wildcard '*' or '?' . e.g --> filekit findin <PATH> *.txt or ?logo.\n*-> use if wants to check something ends with.\n?-> use if wants to check something starts with.",
-  open: "Open the file | folder on the path specified. e.g --> filekit open <PATH>",
-  reveal: "Open the folder containing the file. e.g --> filekit reveal <PATH>",
-  clear:
-    "Clears the contents of the Directory at the given path but preserves the actual Directory itself. e.g --> filekit clear <PATH>",
-  delete:
-    "Completely deletes Files and Folder at path. e.g --> filekit clear <PATH>",
-  copy: "Copies file or folder from source ---> destination. e.g --> filekit copy <SOURCE PATH> <DESTINATION_PATH>",
-  mkdir: "Creates directory at the given path. e.g --> filekit mkdir <PATH>",
-  touch: "Creates file at the given path. e.g --> filekit touch <PATH>",
-  move: "Moves file or folder from onw location to another. e.g --> filekit move <SOURCE PATH> <DESTINATION PATH>",
-  duplicate:
-    "find all the duplicates file in given folder e.g --> filekit duplicate <PATH> ",
+  info: `
+  Displays detailed metadata about a file, including its size, creation date, last modified date, and extension.
+
+  Usage:
+    filekit info <FILEPATH>
+
+  Example:
+    filekit info ./document.pdf
+  `,
+
+  tree: `
+  Displays all files and directories within the specified path in a hierarchical tree structure.
+
+  Usage:
+    filekit tree <PATH>
+
+  Example:
+    filekit tree ./src
+  `,
+
+  findin: `
+  Searches for files within a directory using wildcard patterns.
+
+  Usage:
+    filekit findin <PATH> <PATTERN>
+
+  Wildcards:
+    *  Matches any number of characters.
+    ?  Matches a single character.
+
+  Examples:
+    filekit findin ./src *.txt
+    filekit findin ./assets ?logo
+  `,
+
+  open: `
+  Opens the specified file or directory using the system's default application.
+
+  Usage:
+    filekit open <PATH>
+
+  Example:
+    filekit open ./document.pdf
+  `,
+
+  reveal: `
+  Opens the directory containing the specified file in the system's file explorer.
+
+  Usage:
+    filekit reveal <PATH>
+
+  Example:
+    filekit reveal ./document.pdf
+  `,
+
+  clear: `
+  Removes all contents from the specified directory while preserving the directory itself.
+
+  Usage:
+    filekit clear <PATH>
+
+  Example:
+    filekit clear ./temp
+  `,
+
+  delete: `
+  Permanently deletes the specified file or directory.
+
+  Usage:
+    filekit delete <PATH>
+
+  Example:
+    filekit delete ./old-folder
+  `,
+
+  copy: `
+  Copies a file or directory from the source path to the destination path.
+
+  Usage:
+    filekit copy <SOURCE_PATH> <DESTINATION_PATH>
+
+  Example:
+    filekit copy ./file.txt ./backup/file.txt
+  `,
+
+  mkdir: `
+  Creates a new directory at the specified path.
+
+  Usage:
+    filekit mkdir <PATH>
+
+  Example:
+    filekit mkdir ./new-folder
+  `,
+
+  touch: `
+  Creates a new empty file at the specified path.
+
+  Usage:
+    filekit touch <PATH>
+
+  Example:
+    filekit touch ./notes.txt
+  `,
+
+  move: `
+  Moves a file or directory from its source location to the destination location.
+
+  Usage:
+    filekit move <SOURCE_PATH> <DESTINATION_PATH>
+
+  Example:
+    filekit move ./file.txt ./documents/file.txt
+  `,
+
+  duplicate: `
+  Scans the specified directory and identifies duplicate files.
+
+  Usage:
+    filekit duplicate <PATH>
+
+  Example:
+    filekit duplicate ./downloads
+  `,
+
+  hash: `
+  Generates and displays the SHA-256 hash of the specified file.
+
+  Algorithm Options:
+    --sha256(by default)
+    --sha512
+    --md5
+
+  Usage:
+    filekit hash <FILE_PATH>
+    filekit hash <FILE_PATH> --sha256
+    filekit hash <FILE_PATH> --sha512
+    filekit hash <FILE_PATH> --md5
+
+  Example:
+    filekit hash ./document.pdf --md5
+  `,
+
+  verify: `
+  Verifies a file by comparing its SHA-256 hash against a provided hash value.
+
+  Algorithm Options:
+    --sha256 (by default)
+    --sha512
+    --md5
+
+  Usage:
+  filekit verify <FILE_PATH> --hash <EXPECTED_HASH> 
+  filekit verify <FILE_PATH> --hash <EXPECTED_HASH> --sha256
+  filekit verify <FILE_PATH> --hash <EXPECTED_HASH> --sha512
+  filekit verify <FILE_PATH> --hash <EXPECTED_HASH> --md5
+
+  Example:
+    filekit verify ./document.pdf --hash abc123... --sha256
+  `,
 };
 
 export const fileExtensions = {
