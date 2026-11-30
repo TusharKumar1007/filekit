@@ -128,7 +128,7 @@ export async function deleteAt(path: string, options: { yes: boolean }) {
       output: stdout,
     });
 
-    const userRes = (await res1.question(`Are you sure (y/n)`)).trim();
+    const userRes = (await res1.question(`Are you sure (y/n):`)).trim();
     if (userRes.toLowerCase() === "y") {
       await fs.rm(full_path, { recursive: true });
 

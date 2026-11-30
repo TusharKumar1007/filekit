@@ -1,9 +1,83 @@
 _filekit_completions() {
-    local cur="${COMP_WORDS[COMP_CWORD]}"
+    local cur prev subcmd i
+    cur="${COMP_WORDS[COMP_CWORD]}"
+    prev=""
+    if (( COMP_CWORD > 0 )); then
+        prev="${COMP_WORDS[COMP_CWORD-1]}"
+    fi
 
-    local commands="info tree findin open reveal clear delete copy mkdir touch move duplicate hash verify --hash --sha256 --sha512 --md5 -h --help -V --version"
+    local commands="info tree findin open reveal clear delete copy mkdir touch move duplicate hash verify help"
+    local global_opts="-h --help -V --version"
 
-    COMPREPLY=( $(compgen -W "$commands" -- "$cur") )
+    # Find the subcommand (first non-option word after filekit)
+    subcmd=""
+    for (( i = 1; i < COMP_CWORD; i++ )); do
+        case "${COMP_WORDS[i]}" in
+            -*) ;;
+            *)
+                subcmd="${COMP_WORDS[i]}"
+                break
+                ;;
+        esac
+    done
+
+    if [[ -z "$subcmd" ]]; then
+        if [[ "$cur" == -* ]]; then
+            COMPREPLY=( $(compgen -W "$global_opts" -- "$cur") )
+        else
+            COMPREPLY=( $(compgen -W "$commands" -- "$cur") )
+        fi
+        return 0
+    fi
+
+    if [[ "$subcmd" == "verify" && "$prev" == "--hash" ]]; then
+        COMPREPLY=()
+        return 0
+    fi
+
+    if [[ "$cur" == -* ]]; then
+        local opts="-h --help"
+        case "$subcmd" in
+            info)
+                opts="--json --kb --mb --gb --time $opts"
+                ;;
+            tree|findin)
+                opts="--full --time $opts"
+                ;;
+            clear|delete)
+                opts="--yes --time $opts"
+                ;;
+            copy|touch|move)
+                opts="--force --time $opts"
+                ;;
+            hash)
+                opts="--sha256 --sha512 --md5 --time $opts"
+                ;;
+            verify)
+                opts="--hash --sha256 --sha512 --md5 --time $opts"
+                ;;
+            open|reveal|mkdir|duplicate)
+                opts="--time $opts"
+                ;;
+            help)
+                opts=""
+                ;;
+        esac
+        COMPREPLY=( $(compgen -W "$opts" -- "$cur") )
+        return 0
+    fi
+
+    case "$subcmd" in
+        tree|clear|mkdir|duplicate)
+            COMPREPLY=( $(compgen -d -- "$cur") )
+            ;;
+        help)
+            COMPREPLY=( $(compgen -W "info tree findin open reveal clear delete copy mkdir touch move duplicate hash verify" -- "$cur") )
+            ;;
+        *)
+            COMPREPLY=( $(compgen -f -- "$cur") )
+            ;;
+    esac
 }
 
-complete -F _filekit_completions filekit
+complete -o default -F _filekit_completions filekit filekit.exe

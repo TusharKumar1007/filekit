@@ -4,15 +4,17 @@
 **CLI binary:** `filekit`  
 **Repository:** [https://github.com/TusharKumar1007/filekit](https://github.com/TusharKumar1007/filekit)
 
-FileKit is a Node.js command-line toolkit for inspecting, searching, opening, creating, copying, moving, clearing, and deleting files and directories.
+FileKit is a Node.js command-line toolkit for inspecting, searching, opening, creating, copying, moving, clearing, deleting, deduplicating, and hashing/verifying files and directories.
 
 ---
 
 ## Prerequisites and Compatibility
 
-- **Node.js:** `>=20` (as specified in `package.json` `engines.node`). The project uses ES Modules (`"type": "module"`) and Node.js built-in modules (`node:fs/promises`, `node:path`, `node:child_process`, `node:perf_hooks`).
-- **npm:** Needed to install the package or manage dependencies (`commander`, `chalk`, and `devDependencies` such as `typescript`).
-- **TypeScript (`tsc`):** Included in `package.json` `devDependencies` (`typescript`) for building from source with `npm run build`.
+- **Windows Standalone Installer:** Requires **no** Node.js installation — `FileKit-Setup-<version>.exe` bundles a standalone `filekit.exe` binary.
+- **npm / Source Install:**
+  - **Node.js:** `>=20` (as specified in `package.json` `engines.node`). The project uses ES Modules (`"type": "module"`) and Node.js built-in modules (`node:fs/promises`, `node:path`, `node:child_process`, `node:crypto`, `node:perf_hooks`, `node:readline/promises`).
+  - **npm:** Needed to install the package or manage dependencies (`commander`, `chalk`, and `devDependencies` such as `typescript` and `@yao-pkg/pkg`).
+  - **TypeScript (`tsc`):** Included in `package.json` `devDependencies` (`typescript`) for building from source with `npm run build`.
 - **Platform notes for `open` and `reveal`:**
   - **Windows (`win32`):** Uses `explorer.exe`.
   - **macOS (`darwin`):** Uses `open`.
@@ -22,6 +24,25 @@ FileKit is a Node.js command-line toolkit for inspecting, searching, opening, cr
 ---
 
 ## Installation
+
+### Windows Installer (Recommended for Windows)
+
+No Node.js installation required:
+
+1. Download the latest `FileKit-Setup-<version>.exe` from [GitHub Releases](https://github.com/TusharKumar1007/filekit/releases).
+2. Run the installer. It installs `filekit.exe` into `%LOCALAPPDATA%\Programs\FileKit`, adds it to your user `PATH`, and (by default) enables shell tab-completion for **PowerShell 7+**, **Windows PowerShell 5.1**, and **Git Bash**.
+3. Open a new terminal and verify:
+
+```powershell
+filekit --version
+```
+
+- **Updating:** Download and run the newer `FileKit-Setup-<version>.exe` — it detects your existing installation and upgrades it in-place.
+- **Windows PowerShell 5.1 note:** If PowerShell blocks profile scripts (`Restricted` execution policy), run once:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
 
 ### Install from npm
 
@@ -57,6 +78,34 @@ Or run the compiled entry point directly:
 ```bash
 node ./dist/main.js --help
 ```
+
+---
+
+## Shell Autocomplete
+
+Completion scripts for popular shells are located in [`src/completions/`](./src/completions):
+
+- **PowerShell (5.1 & 7+):** [`src/completions/filekit.ps1`](./src/completions/filekit.ps1) *(configured automatically by the Windows installer)*  
+  Manual setup in `$PROFILE`:
+  ```powershell
+  . "C:\path\to\filekit\src\completions\filekit.ps1"
+  ```
+- **Bash (Linux, macOS, WSL, Git Bash):** [`src/completions/filekit.bash`](./src/completions/filekit.bash) *(configured in `~/.bashrc` by the Windows installer)*  
+  Manual setup in `~/.bashrc`:
+  ```bash
+  source /path/to/filekit/src/completions/filekit.bash
+  ```
+- **Zsh:** [`src/completions/filekit.zsh`](./src/completions/filekit.zsh)  
+  Manual setup in `~/.zshrc`:
+  ```zsh
+  source /path/to/filekit/src/completions/filekit.zsh
+  ```
+  *(Or copy it into a directory in your `$fpath` as `_filekit`.)*
+- **Fish:** [`src/completions/filekit.fish`](./src/completions/filekit.fish)  
+  Copy to your Fish completions directory:
+  ```fish
+  cp /path/to/filekit/src/completions/filekit.fish ~/.config/fish/completions/filekit.fish
+  ```
 
 ---
 
@@ -202,13 +251,14 @@ filekit reveal ./src --time
 
 ### 6. `clear`
 
-Removes all contents inside a directory recursively while preserving the directory itself.
+Removes all contents inside a directory recursively while preserving the directory itself. Prompts `(y/n)` for each top-level entry unless `--yes` is passed.
 
 - **Syntax:** `filekit clear [options] <path>`
 - **Aliases:** None
 - **Arguments:**
   - `<path>` *(required)* — Path to the folder to clear.
 - **Options:**
+  - `--yes` — Clear all contents without confirmation prompts. *(Default: `false`)*
   - `--time` — Output command execution time.
 - **Safety Behavior:**
   - Rejects empty/whitespace paths, filesystem roots, symbolic links, non-directory paths, and ancestors of the current working directory.
@@ -217,20 +267,21 @@ Removes all contents inside a directory recursively while preserving the directo
 
 ```bash
 filekit clear ./temp-output
-filekit clear ./temp-output --time
+filekit clear ./temp-output --yes --time
 ```
 
 ---
 
 ### 7. `delete`
 
-Permanently deletes a file or directory (recursively) at the specified path.
+Permanently deletes a file or directory (recursively) at the specified path. Prompts `Are you sure (y/n):` unless `--yes` is passed.
 
 - **Syntax:** `filekit delete [options] <path>`
 - **Aliases:** None
 - **Arguments:**
   - `<path>` *(required)* — Path to the file or folder to delete.
 - **Options:**
+  - `--yes` — Delete without confirmation prompt. *(Default: `false`)*
   - `--time` — Output command execution time.
 - **Safety Behavior:**
   - Rejects empty/whitespace paths, the current working directory, ancestors/parents of the current working directory, filesystem roots, and symbolic links.
@@ -239,7 +290,7 @@ Permanently deletes a file or directory (recursively) at the specified path.
 
 ```bash
 filekit delete ./old-file.txt
-filekit delete ./temp-folder --time
+filekit delete ./temp-folder --yes --time
 ```
 
 ---
@@ -337,6 +388,76 @@ filekit move ./build-temp ./archive --force --time
 
 ---
 
+### 12. `duplicate`
+
+Recursively scans a directory, hashes files, and identifies duplicate files. Displays each duplicate group's hash, file paths, wasted space (`KB`/`MB`), and an overall summary (`Duplicate groups`, `Duplicate files`, `Total wasted space`).
+
+- **Syntax:** `filekit duplicate [options] <path>`
+- **Aliases:** None
+- **Arguments:**
+  - `<path>` *(required)* — Path to the directory to scan for duplicates.
+- **Options:**
+  - `--time` — Output command execution time.
+
+**Examples:**
+
+```bash
+filekit duplicate ./downloads
+filekit duplicate ./assets --time
+```
+
+---
+
+### 13. `hash`
+
+Computes and prints the cryptographic hash of a file.
+
+- **Syntax:** `filekit hash [options] <path>`
+- **Aliases:** None
+- **Arguments:**
+  - `<path>` *(required)* — Path to the file.
+- **Options:**
+  - `--sha256` — Use the SHA-256 algorithm. *(Default)*
+  - `--sha512` — Use the SHA-512 algorithm.
+  - `--md5` — Use the MD5 algorithm.
+  - `--time` — Output command execution time.
+- **Defaults:** Uses `sha256` by default. If multiple algorithm flags are supplied, precedence is `--md5` > `--sha512` > `--sha256`.
+
+**Examples:**
+
+```bash
+filekit hash ./document.pdf
+filekit hash ./document.pdf --sha512 --time
+filekit hash ./archive.zip --md5
+```
+
+---
+
+### 14. `verify`
+
+Verifies a file's integrity by computing its hash and comparing it against an expected hash value.
+
+- **Syntax:** `filekit verify [options] <path>`
+- **Aliases:** None
+- **Arguments:**
+  - `<path>` *(required)* — Path to the file.
+- **Options:**
+  - `--hash <hash>` *(required)* — Expected hash string to compare against.
+  - `--sha256` — Use the SHA-256 algorithm. *(Default)*
+  - `--sha512` — Use the SHA-512 algorithm.
+  - `--md5` — Use the MD5 algorithm.
+  - `--time` — Output command execution time.
+- **Defaults:** Uses `sha256` by default. If multiple algorithm flags are supplied, precedence is `--md5` > `--sha512` > `--sha256`.
+
+**Examples:**
+
+```bash
+filekit verify ./document.pdf --hash e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+filekit verify ./archive.zip --hash d41d8cd98f00b204e9800998ecf8427e --md5 --time
+```
+
+---
+
 ## Development and Build
 
 TypeScript configuration (`tsconfig.json`) compiles sources from `./src` into `./dist` targeting `ES2022` with `NodeNext` module resolution, strict type checking, source maps, and `.d.ts` declarations.
@@ -355,6 +476,13 @@ To run a CLI command locally during development without linking globally:
 ```bash
 npm run build
 node ./dist/main.js info ./package.json --time
+```
+
+To build the standalone Windows executable with `@yao-pkg/pkg`:
+
+```bash
+npm run build
+npx pkg . --targets node22-win-x64 --sea --output release/filekit-win-x64.exe
 ```
 
 ---
