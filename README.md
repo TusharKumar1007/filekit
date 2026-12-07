@@ -1,6 +1,6 @@
 # FileKit
 
-**Package:** `@tusharkumar1007/filekit`  
+**Package:** `@tushardev01/filekit`  
 **CLI binary:** `filekit`  
 **Repository:** [https://github.com/TusharKumar1007/filekit](https://github.com/TusharKumar1007/filekit)
 
@@ -49,13 +49,13 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 Install globally to use the `filekit` command anywhere:
 
 ```bash
-npm install -g @tusharkumar1007/filekit
+npm install -g @tushardev01/filekit
 ```
 
 Or run without installing globally:
 
 ```bash
-npx @tusharkumar1007/filekit --help
+npx @tushardev01/filekit --help
 ```
 
 ### Install from source
