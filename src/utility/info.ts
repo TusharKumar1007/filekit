@@ -17,6 +17,7 @@ export const commandListObj = {
 
   Example:
     filekit tree ./src
+    filekit tree --depth 2
   `,
 
   findin: `
