@@ -1,6 +1,6 @@
 {
   "name": "@tushardev01/filekit",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "A command-line utility for inspecting, searching, and managing files and directories.",
   "type": "module",
   "bin": {
