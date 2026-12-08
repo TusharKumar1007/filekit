@@ -68,16 +68,15 @@ _filekit_completions() {
     fi
 
     case "$subcmd" in
-        tree|clear|mkdir|duplicate)
-            COMPREPLY=( $(compgen -d -- "$cur") )
-            ;;
         help)
             COMPREPLY=( $(compgen -W "info tree findin open reveal clear delete copy mkdir touch move duplicate hash verify" -- "$cur") )
             ;;
         *)
-            COMPREPLY=( $(compgen -f -- "$cur") )
+            # Defer path completion to readline (-o bashdefault -o default) so spaces,
+            # quotes, brackets, and inputrc settings (e.g. case-insensitivity) work natively.
+            COMPREPLY=()
             ;;
     esac
 }
 
-complete -o default -F _filekit_completions filekit filekit.exe
+complete -o bashdefault -o default -F _filekit_completions filekit filekit.exe

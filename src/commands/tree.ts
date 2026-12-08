@@ -27,7 +27,7 @@ export async function printDirectory(
       const pointer = isLast ? "└── " : "├── ";
       const new_path = Path.join(path, `${dir}/`);
       console.log(
-        `${prefix}${pointer}${dir} ${options?.full ? linksOrInfoC(`(${new_path})`, true) : ""}`,
+        `${prefix}${pointer}${dir} ${options?.full ? linksOrInfoC(`(${new_path.replaceAll("\\", "/").slice(0,new_path.length-1)})`, true) : ""}`,
       );
 
       if ((await fs.stat(new_path)).isDirectory()) {
