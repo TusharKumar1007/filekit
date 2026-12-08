@@ -19,7 +19,7 @@ const program = new Command();
 program
   .name("filekit")
   .description("A command line toolkit for working with files")
-  .version("1.0.2");
+  .version("1.0.5");
 
 program
   .command("info")
