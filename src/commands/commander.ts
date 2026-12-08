@@ -1,6 +1,9 @@
-import { Command, Option } from "commander";
-import { fileDetailPrinter } from "../utility/utility.js";
+import { Command } from "commander";
+import { getDuplicates, printDuplicateInfo } from "../commands/duplicates.js";
+import { errorC, linksOrInfoC, sucessC } from "../utility/colors.js";
 import { commandListObj } from "../utility/info.js";
+import { measureTime } from "../utility/timer.js";
+import { fileDetailPrinter } from "../utility/utility.js";
 import { copy } from "./copy.js";
 import { createFiles, createFolder } from "./create.js";
 import { clear, deleteAt } from "./delete.js";
@@ -9,11 +12,7 @@ import { getFileMetaDataObj } from "./info.js";
 import { move } from "./move.js";
 import { open, reveal } from "./open.js";
 import { printDirectory } from "./tree.js";
-import { measureTime } from "../utility/timer.js";
-import { errorC, linksOrInfoC, sucessC } from "../utility/colors.js";
-import { getDuplicates, printDuplicateInfo } from "../commands/duplicates.js";
 import { Hash, verifyHash } from "./verify_hash.js";
-import path from "node:path";
 
 const program = new Command();
 
@@ -30,7 +29,7 @@ program
   .option("--mb", "outputs size in  mb")
   .option("--gb", "outputs size in  gb")
   .option("--time", "outputs Execution time")
-  .argument("<path>", "Path to the file")
+  .argument("[path]", "Path to the file",'./')
   .action(async (filepath: string, options) => {
     await measureTime(async () => {
       try {
@@ -63,15 +62,16 @@ program
   .command("tree")
   .description(commandListObj.tree)
   .option("--full", "Show full path after every file | folder.")
-  .option("--time", "outputs Execution time")
-  .argument("<path>", "Folder Path")
+  .option("--time", "outputs Execution time.")
+  .option("--depth <depth>", "recursive to a certain depth. e.g --> filekit tree ./ --depth 2")
+  .argument("[path]", "Folder Path",'./')
   .action(async (path, options) => {
     await measureTime(async () => {
       try {
         if (options.full) {
-          await printDirectory(path, options);
+          await printDirectory(path, options, "");
         } else {
-          await printDirectory(path);
+          await printDirectory(path, options, "");
         }
       } catch (e: any) {
         errorC(e.message);
@@ -95,7 +95,7 @@ program
 program
   .command("open")
   .description(commandListObj.open)
-  .argument("<path>", "Path of File or folder you want open")
+  .argument("[path]", "Path of File or folder you want open",'./')
   .option("--time", "outputs Execution time")
   .action(async (filepath, options) => {
     await measureTime(async () => {
@@ -106,7 +106,7 @@ program
 program
   .command("reveal")
   .description(commandListObj.reveal)
-  .argument("<path>", "Reveals the file in folder")
+  .argument("[path]", "Reveals the file in folder",'./')
   .option("--time", "outputs Execution time")
   .action(async (filepath, options) => {
     await measureTime(async () => {
@@ -158,7 +158,7 @@ program
 program
   .command("mkdir")
   .description(commandListObj.mkdir)
-  .argument("<path>", "Path to the folder you want to create.")
+  .argument("[path]", "Path to the folder you want to create.",'./')
   .option("--time", "outputs Execution time")
   .action(async (path: string, options) => {
     await measureTime(async () => {
@@ -199,7 +199,7 @@ program
 program
   .command("duplicate")
   .description(commandListObj.duplicate)
-  .argument("<path>", "Path to the folder you want to check duplicates in.")
+  .argument("[path]", "Path to the folder you want to check duplicates in.",'./')
   .option("--time", "outputs Execution time")
   .action(async (path: string, option: { time: boolean }) => {
     await measureTime(async () => {

@@ -3,7 +3,7 @@ export const commandListObj = {
   Displays detailed metadata about a file, including its size, creation date, last modified date, and extension.
 
   Usage:
-    filekit info <FILEPATH>
+    filekit info [FILEPATH]
 
   Example:
     filekit info ./document.pdf
@@ -13,7 +13,7 @@ export const commandListObj = {
   Displays all files and directories within the specified path in a hierarchical tree structure.
 
   Usage:
-    filekit tree <PATH>
+    filekit tree [PATH]
 
   Example:
     filekit tree ./src
@@ -38,7 +38,7 @@ export const commandListObj = {
   Opens the specified file or directory using the system's default application.
 
   Usage:
-    filekit open <PATH>
+    filekit open [PATH]
 
   Example:
     filekit open ./document.pdf
@@ -48,7 +48,7 @@ export const commandListObj = {
   Opens the directory containing the specified file in the system's file explorer.
 
   Usage:
-    filekit reveal <PATH>
+    filekit reveal [PATH]
 
   Example:
     filekit reveal ./document.pdf
@@ -88,7 +88,7 @@ export const commandListObj = {
   Creates a new directory at the specified path.
 
   Usage:
-    filekit mkdir <PATH>
+    filekit mkdir [PATH]
 
   Example:
     filekit mkdir ./new-folder
@@ -118,7 +118,7 @@ export const commandListObj = {
   Scans the specified directory and identifies duplicate files.
 
   Usage:
-    filekit duplicate <PATH>
+    filekit duplicate [PATH]
 
   Example:
     filekit duplicate ./downloads
@@ -180,6 +180,8 @@ export const fileExtensions = {
   ".vue": "Vue",
   ".svelte": "Svelte",
   ".astro": "Astro",
+  ".bashrc": "bash",
+  ".zshrc": "Zsh",
 
   // Data / Configuration
   ".json": "JSON",
