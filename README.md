@@ -119,7 +119,7 @@ filekit [options] [command]
 
 | Flag / Command | Description |
 | --- | --- |
-| `-V`, `--version` | Output the CLI version (`1.0.3`) |
+| `-V`, `--version` | Output the CLI version (`1.0.5`) |
 | `-h`, `--help` | Display help for the CLI or a specific command |
 | `help [command]` | Display help for a specific command |
 
