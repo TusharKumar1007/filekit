@@ -29,7 +29,7 @@ program
   .option("--mb", "outputs size in  mb")
   .option("--gb", "outputs size in  gb")
   .option("--time", "outputs Execution time")
-  .argument("[path]", "Path to the file",'./')
+  .argument("[path]", "Path to the file", "./")
   .action(async (filepath: string, options) => {
     await measureTime(async () => {
       try {
@@ -63,8 +63,11 @@ program
   .description(commandListObj.tree)
   .option("--full", "Show full path after every file | folder.")
   .option("--time", "outputs Execution time.")
-  .option("--depth <depth>", "recursive to a certain depth. e.g --> filekit tree ./ --depth 2")
-  .argument("[path]", "Folder Path",'./')
+  .option(
+    "--depth <depth>",
+    "recursive to a certain depth. e.g --> filekit tree ./ --depth 2",
+  )
+  .argument("[path]", "Folder Path", "./")
   .action(async (path, options) => {
     await measureTime(async () => {
       try {
@@ -86,6 +89,10 @@ program
   .argument("<wildcard>", "wild card with name")
   .option("--full", "Show full path after every file | folder.")
   .option("--time", "outputs Execution time")
+  .option(
+    "--depth <depth>",
+    "recurse to a certain depth and check if match exists. e.g --> filekit findin ./ *.ts --depth 2",
+  )
   .action(async (filepath, wildcard, options) => {
     await measureTime(async () => {
       await findIn(filepath, wildcard, options);
@@ -95,7 +102,7 @@ program
 program
   .command("open")
   .description(commandListObj.open)
-  .argument("[path]", "Path of File or folder you want open",'./')
+  .argument("[path]", "Path of File or folder you want open", "./")
   .option("--time", "outputs Execution time")
   .action(async (filepath, options) => {
     await measureTime(async () => {
@@ -106,7 +113,7 @@ program
 program
   .command("reveal")
   .description(commandListObj.reveal)
-  .argument("[path]", "Reveals the file in folder",'./')
+  .argument("[path]", "Reveals the file in folder", "./")
   .option("--time", "outputs Execution time")
   .action(async (filepath, options) => {
     await measureTime(async () => {
@@ -158,7 +165,7 @@ program
 program
   .command("mkdir")
   .description(commandListObj.mkdir)
-  .argument("[path]", "Path to the folder you want to create.",'./')
+  .argument("[path]", "Path to the folder you want to create.", "./")
   .option("--time", "outputs Execution time")
   .action(async (path: string, options) => {
     await measureTime(async () => {
@@ -199,7 +206,11 @@ program
 program
   .command("duplicate")
   .description(commandListObj.duplicate)
-  .argument("[path]", "Path to the folder you want to check duplicates in.",'./')
+  .argument(
+    "[path]",
+    "Path to the folder you want to check duplicates in.",
+    "./",
+  )
   .option("--time", "outputs Execution time")
   .action(async (path: string, option: { time: boolean }) => {
     await measureTime(async () => {

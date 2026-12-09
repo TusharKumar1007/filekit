@@ -38,16 +38,19 @@ type TreeEntry = {
 async function buildTree(
   path: string,
   wildcard: WildCard,
+  options: { depth: string },
+  depth: number = 0,
 ): Promise<TreeEntry[]> {
   const entries = await readdir(path);
   const results: TreeEntry[] = [];
+  if (depth > parseInt(options.depth)) return results;
 
   for (const entry of entries) {
     const fullpath = Path.join(path, entry);
     const stat = await fs.stat(fullpath);
 
     if (stat.isDirectory()) {
-      const children = await buildTree(fullpath, wildcard);
+      const children = await buildTree(fullpath, wildcard, options, depth + 1);
 
       // Include only directories containing matching files
       if (children.length > 0) {
@@ -84,7 +87,7 @@ function printTree(
 
     console.log(
       `${prefix}${pointer}${entry?.name}${
-        options.full ? linksOrInfoC(`(${entry?.fullpath})`,true) : ""
+        options.full ? linksOrInfoC(`(${entry?.fullpath})`, true) : ""
       }`,
     );
 
@@ -100,7 +103,7 @@ function printTree(
 export async function findIn(
   path: string,
   wildCard: WildCard,
-  options: { full: boolean },
+  options: { full: boolean; depth: string },
 ): Promise<void> {
   try {
     await fs.access(path);
@@ -113,7 +116,7 @@ export async function findIn(
       return;
     }
 
-    const tree = await buildTree(path, wildCard);
+    const tree = await buildTree(path, wildCard, options);
 
     if (tree.length === 0) {
       console.log("No matching files found.");
