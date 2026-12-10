@@ -61,7 +61,8 @@ program
 program
   .command("tree")
   .description(commandListObj.tree)
-  .option("--full", "Show full path after every file | folder.")
+  .option("--apath", "Show 'absolute path' after every file | folder.")
+  .option("--rpath", "Show 'relative path' after every file | folder.")
   .option("--time", "outputs Execution time.")
   .option(
     "--depth <depth>",
@@ -71,11 +72,7 @@ program
   .action(async (path, options) => {
     await measureTime(async () => {
       try {
-        if (options.full) {
-          await printDirectory(path, options, "");
-        } else {
-          await printDirectory(path, options, "");
-        }
+        await printDirectory(path, options, "");
       } catch (e: any) {
         errorC(e.message);
       }
@@ -87,7 +84,8 @@ program
   .description(commandListObj.findin)
   .argument("<path>", "Search folder path")
   .argument("<wildcard>", "wild card with name")
-  .option("--full", "Show full path after every file | folder.")
+  .option("--apath", "Show 'absolute path' after every file | folder.")
+  .option("--rpath", "Show 'relative path' after every file | folder.")
   .option("--time", "outputs Execution time")
   .option(
     "--depth <depth>",

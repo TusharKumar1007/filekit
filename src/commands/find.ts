@@ -1,6 +1,7 @@
 import fs, { readdir } from "node:fs/promises";
 import Path from "node:path";
 import { errorC, linksOrInfoC } from "../utility/colors.js";
+import { pathFormater } from "../utility/utility.js";
 
 function matchesWildcard(name: string, pattern: WildCard): boolean {
   const fileName = name.toLowerCase();
@@ -76,18 +77,23 @@ async function buildTree(
 // Print the directory tree
 function printTree(
   entries: TreeEntry[],
-  options: { full: boolean },
+  options: { apath: boolean; rpath: string },
   prefix = "",
 ): void {
   for (let idx = 0; idx < entries.length; idx++) {
-    const entry = entries[idx];
+    const entry = entries[idx] as TreeEntry;
     const isLast = idx === entries.length - 1;
 
     const pointer = isLast ? "└── " : "├── ";
+    entry.fullpath = options.apath
+      ? Path.resolve(entry.fullpath)
+      : entry.fullpath;
 
     console.log(
       `${prefix}${pointer}${entry?.name}${
-        options.full ? linksOrInfoC(`(${entry?.fullpath})`, true) : ""
+        options.apath || options.rpath
+          ? linksOrInfoC(`(${pathFormater(entry.fullpath)})`, true)
+          : ""
       }`,
     );
 
@@ -103,7 +109,7 @@ function printTree(
 export async function findIn(
   path: string,
   wildCard: WildCard,
-  options: { full: boolean; depth: string },
+  options: { apath: boolean; depth: string; rpath: string },
 ): Promise<void> {
   try {
     await fs.access(path);

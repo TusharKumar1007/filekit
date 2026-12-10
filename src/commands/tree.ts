@@ -1,6 +1,7 @@
 import fs, { readdir } from "node:fs/promises";
 import Path from "node:path";
 import { errorC, linksOrInfoC } from "../utility/colors.js";
+import { pathFormater } from "../utility/utility.js";
 
 interface DirectoryStats {
   total_size: number;
@@ -10,7 +11,7 @@ interface DirectoryStats {
 
 export async function printDirectory(
   path: string,
-  options: { full: boolean; depth: string },
+  options: { apath: boolean; depth: string; rpath: string },
   prefix: string = "",
   depth: number = 0,
 ) {
@@ -25,9 +26,10 @@ export async function printDirectory(
       let dir = cur_dir[idx];
       const isLast = idx === cur_dir.length - 1;
       const pointer = isLast ? "└── " : "├── ";
+      path = options.apath ? Path.resolve(path) : path;
       const new_path = Path.join(path, `${dir}/`);
       console.log(
-        `${prefix}${pointer}${dir} ${options?.full ? linksOrInfoC(`(${new_path.replaceAll("\\", "/").slice(0,new_path.length-1)})`, true) : ""}`,
+        `${prefix}${pointer}${dir} ${options.apath || options.rpath ? linksOrInfoC(`(${pathFormater(new_path)})`, true) : ""}`,
       );
 
       if ((await fs.stat(new_path)).isDirectory()) {

@@ -1,6 +1,6 @@
 import Path from "node:path";
 import { fileExtensions } from "./info.js";
-import { greyC } from "./colors.js";
+import { errorC, greyC } from "./colors.js";
 
 declare global {
   type FilePath = string;
@@ -50,4 +50,17 @@ export function IsParent(full_path: string, cwd: string): boolean {
     !relative.startsWith(`..${Path.sep}`) &&
     !Path.isAbsolute(relative)
   );
+}
+
+export function pathFormater(path: string): string {
+  try {
+    const newPath: string = path
+      .replaceAll("\\", "/")
+      .slice(0, path.length);
+
+    return newPath;
+  } catch (e: any) {
+    errorC(`Error: ${e.message}`);
+    return `Something went wrong while processing ${path}`;
+  }
 }
