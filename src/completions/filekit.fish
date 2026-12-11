@@ -42,7 +42,8 @@ complete -c filekit -n '__fish_seen_subcommand_from info' -l mb -d 'Output size 
 complete -c filekit -n '__fish_seen_subcommand_from info' -l gb -d 'Output size in GB'
 
 # tree / findin
-complete -c filekit -n '__fish_seen_subcommand_from tree findin' -l full -d 'Show full path after every item'
+complete -c filekit -n '__fish_seen_subcommand_from tree findin' -l apath -d 'Show absolute path after every item'
+complete -c filekit -n '__fish_seen_subcommand_from tree findin' -l rpath -d 'Show relative path after every item'
 
 # clear / delete
 complete -c filekit -n '__fish_seen_subcommand_from clear delete' -l yes -d 'Skip confirmation prompt'

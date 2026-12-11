@@ -42,7 +42,7 @@ _filekit_completions() {
                 opts="--json --kb --mb --gb --time $opts"
                 ;;
             tree|findin)
-                opts="--full --time $opts"
+                opts="--rpath --apath --time $opts"
                 ;;
             clear|delete)
                 opts="--yes --time $opts"

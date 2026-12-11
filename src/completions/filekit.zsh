@@ -44,14 +44,16 @@ _filekit() {
           ;;
         tree)
           _arguments \
-            '--full[Show full path after every file or folder]' \
+            '--apath[Show absolute path after every file or folder]' \
+            '--rpath[Show relative path after every file or folder]' \
             '--time[Output execution time]' \
             '(-h --help)'{-h,--help}'[Display help for command]' \
             '1:directory:_files -/'
           ;;
         findin)
           _arguments \
-            '--full[Show full path after every file or folder]' \
+            '--apath[Show absolute path after every file or folder]' \
+            '--rpath[Show relative path after every file or folder]' \
             '--time[Output execution time]' \
             '(-h --help)'{-h,--help}'[Display help for command]' \
             '1:directory:_files -/' \
