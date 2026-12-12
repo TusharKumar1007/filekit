@@ -1,29 +1,30 @@
+import chalk from "chalk";
 export const commandListObj = {
   info: `
-  Displays detailed metadata about a file, including its size, creation date, last modified date, and extension.
+  ${chalk.cyan.bold("Displays detailed metadata about a file, including its size, creation date, last modified date, and extension.")}
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
     filekit info [FILEPATH]
 
-  Example:
+  ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit info ./document.pdf
   `,
 
   tree: `
-  Displays all files and directories within the specified path in a hierarchical tree structure.
+  ${chalk.cyan.bold("Displays all files and directories within the specified path in a hierarchical tree structure.")}
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
     filekit tree [PATH]
 
-  Example:
+  ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit tree ./src
     filekit tree --depth 2
   `,
 
   findin: `
-  Searches for files within a directory using wildcard patterns.
+  ${chalk.cyan.bold("Searches for files within a directory using wildcard patterns.")}
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
     filekit findin <PATH> <PATTERN>
 
   Wildcards:
@@ -36,128 +37,128 @@ export const commandListObj = {
   `,
 
   open: `
-  Opens the specified file or directory using the system's default application.
+  ${chalk.cyan.bold("Opens the specified file or directory using the system's default application.")}
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
     filekit open [PATH]
 
-  Example:
+  ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit open ./document.pdf
   `,
 
   reveal: `
-  Opens the directory containing the specified file in the system's file explorer.
+  ${chalk.cyan.bold("Opens the directory containing the specified file in the system's file explorer.")}
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
     filekit reveal [PATH]
 
-  Example:
+  ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit reveal ./document.pdf
   `,
 
   clear: `
-  Removes all contents from the specified directory while preserving the directory itself.
+  ${chalk.cyan.bold("Removes all contents from the specified directory while preserving the directory ")}itself.
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
     filekit clear <PATH>
 
-  Example:
+  ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit clear ./temp
   `,
 
   delete: `
-  Permanently deletes the specified file or directory.
+  ${chalk.cyan.bold("Permanently deletes the specified file or directory.")}
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
     filekit delete <PATH>
 
-  Example:
+  ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit delete ./old-folder
   `,
 
   copy: `
-  Copies a file or directory from the source path to the destination path.
+  ${chalk.cyan.bold("Copies a file or directory from the source path to the destination path.")}
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
     filekit copy <SOURCE_PATH> <DESTINATION_PATH>
 
-  Example:
+  ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit copy ./file.txt ./backup/file.txt
   `,
 
   mkdir: `
-  Creates a new directory at the specified path.
+  ${chalk.cyan.bold("Creates a new directory at the specified path.")}
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
     filekit mkdir [PATH]
 
-  Example:
+  ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit mkdir ./new-folder
   `,
 
   touch: `
-  Creates a new empty file at the specified path.
+  ${chalk.cyan.bold("Creates a new empty file at the specified path.")}
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
     filekit touch <PATH>
 
-  Example:
+  ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit touch ./notes.txt
   `,
 
   move: `
-  Moves a file or directory from its source location to the destination location.
+  ${chalk.cyan.bold("Moves a file or directory from its source location to the destination location.")}
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
     filekit move <SOURCE_PATH> <DESTINATION_PATH>
 
-  Example:
+  ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit move ./file.txt ./documents/file.txt
   `,
 
   duplicate: `
-  Scans the specified directory and identifies duplicate files.
+  ${chalk.cyan.bold("Scans the specified directory and identifies duplicate files.")}
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
     filekit duplicate [PATH]
 
-  Example:
+  ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit duplicate ./downloads
   `,
 
   hash: `
-  Generates and displays the SHA-256 hash of the specified file.
+  ${chalk.cyan.bold("Generates and displays the SHA-256 hash of the specified file.")}
 
   Algorithm Options:
     --sha256(by default)
     --sha512
     --md5
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
     filekit hash <FILE_PATH>
     filekit hash <FILE_PATH> --sha256
     filekit hash <FILE_PATH> --sha512
     filekit hash <FILE_PATH> --md5
 
-  Example:
+  ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit hash ./document.pdf --md5
   `,
 
   verify: `
-  Verifies a file by comparing its SHA-256 hash against a provided hash value.
+  ${chalk.cyan.bold("Verifies a file by comparing its SHA-256 hash against a provided hash value.")}
 
   Algorithm Options:
     --sha256 (by default)
     --sha512
     --md5
 
-  Usage:
+  ${chalk.bgGreen.gray.bold("Usage:")}
   filekit verify <FILE_PATH> --hash <EXPECTED_HASH> 
   filekit verify <FILE_PATH> --hash <EXPECTED_HASH> --sha256
   filekit verify <FILE_PATH> --hash <EXPECTED_HASH> --sha512
   filekit verify <FILE_PATH> --hash <EXPECTED_HASH> --md5
 
-  Example:
+  ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit verify ./document.pdf --hash abc123... --sha256
   `,
 };
