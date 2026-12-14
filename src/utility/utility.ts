@@ -25,6 +25,10 @@ declare global {
   type DuplicatesMap = Map<string, string[]>;
 }
 
+/**
+ * A function to print file metadata in readable format
+ * @param file_details - Object of type FileDetails
+ */
 export function fileDetailPrinter(file_details: FileDetails) {
   for (let key of Object.keys(file_details)) {
     console.log(
@@ -42,6 +46,12 @@ export function fileDetailPrinter(file_details: FileDetails) {
   }
 }
 
+/**
+ * A function that checks wheater path provided is parent of current working directory
+ * @param full_path - Full path of file or folder
+ * @param cwd - Path to current working directory
+ * @returns true if full_path is parent of cwd, else false
+ */
 export function IsParent(full_path: string, cwd: string): boolean {
   const relative = Path.relative(full_path, cwd);
   return (
@@ -52,11 +62,14 @@ export function IsParent(full_path: string, cwd: string): boolean {
   );
 }
 
+/**
+ * A function that returns a formated file path
+ * @param path - Path to file or folder
+ * @returns Formated path replacing '\\' with '/'
+ */
 export function pathFormater(path: string): string {
   try {
-    const newPath: string = path
-      .replaceAll("\\", "/")
-      .slice(0, path.length);
+    const newPath: string = path.replaceAll("\\", "/").slice(0, path.length);
 
     return newPath;
   } catch (e: any) {

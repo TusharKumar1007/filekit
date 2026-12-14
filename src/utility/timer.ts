@@ -1,6 +1,11 @@
 import { performance } from "node:perf_hooks";
 import chalk from "chalk";
 
+/**
+ * A function to formate time given in millisecond.
+ * @param ms - Takes time in millisecond 
+ * @returns formated time
+ */
 export function formatDuration(ms: number): string {
   if (ms < 1000) {
     return `${ms.toFixed(2)} ms`;
@@ -24,6 +29,12 @@ export function formatDuration(ms: number): string {
   return `${hours} hr ${minutes} min ${seconds} sec`;
 }
 
+/**
+ * A generic function to measure Execution time of a program or function.
+ * @param operation - A function that returns a promise.
+ * @param enabled - A boolean value, that determines wheater it need to measure time or not.
+ * @returns A resolved or rejected promise.
+ */
 export async function measureTime<T>(
   operation: () => Promise<T>,
   enabled: boolean,
