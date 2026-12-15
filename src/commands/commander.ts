@@ -13,6 +13,7 @@ import { move } from "./move.js";
 import { open, reveal } from "./open.js";
 import { printDirectory } from "./tree.js";
 import { Hash, verifyHash } from "./verify_hash.js";
+import { rename } from "./rename.js";
 
 const program = new Command();
 
@@ -248,6 +249,18 @@ program
       const algo = option.md5 ? "md5" : option.sha512 ? "sha512" : "sha256";
 
       await verifyHash(path, algo, option);
+    }, option.time);
+  });
+
+program
+  .command("rename")
+  .description(commandListObj.rename)
+  .argument("<path>", "Path to file or folder to rename")
+  .argument("<new_name>", "New name to rename")
+  .option("--time", "outputs Execution time")
+  .action(async (path: string, new_name: string, option) => {
+    await measureTime(async () => {
+      await rename(path, new_name);
     }, option.time);
   });
 

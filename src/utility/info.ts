@@ -161,6 +161,15 @@ export const commandListObj = {
   ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit verify ./document.pdf --hash abc123... --sha256
   `,
+  rename: `
+  ${chalk.cyan.bold("Renames a file or folder")}
+
+  ${chalk.bgGreen.gray.bold("Usage:")}
+  filekit rename <FILE_PATH> <PATH_WITH_NAME>
+
+  ${chalk.bgCyan.greenBright.bold("Example:")}
+    filekit rename ./app/document.pdf ./app/doc.pdf
+  `,
 };
 
 export const fileExtensions = {

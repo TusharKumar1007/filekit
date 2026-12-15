@@ -1,0 +1,53 @@
+import fs from "node:fs/promises";
+import Path from "node:path";
+import { errorC, linksOrInfoC, sucessC } from "../utility/colors.js";
+import { pathFormater } from "../utility/utility.js";
+
+export async function rename(file_path: string, new_name: string) {
+  try {
+    if (
+      new_name.includes("/") ||
+      new_name.includes("\\") ||
+      new_name === "." ||
+      new_name === ".."
+    ) {
+      throw new Error(`Invalid filename '${new_name}'`);
+    }
+    const full_path = Path.resolve(file_path);
+    const dir_name = Path.dirname(full_path);
+    const new_name_path = Path.join(dir_name, new_name);
+    await fs.access(full_path);
+
+    await fs.rename(full_path, new_name_path);
+    sucessC(
+      `Renamed ${linksOrInfoC(pathFormater(file_path), true)} to ${linksOrInfoC(new_name, true)}`,
+    );
+  } catch (e: any) {
+    const code = e?.code?.toUpperCase();
+
+    switch (code) {
+      case "ENOENT":
+        errorC(`Error: Invalid path '${pathFormater(e.path)}'`);
+        break;
+
+      case "EACCES":
+        errorC(`Error: Permission denied '${pathFormater(e.path)}'`);
+        break;
+
+      case "EPERM":
+        errorC(`Error: Operation not permitted '${pathFormater(e.path)}'`);
+        break;
+
+      case "EBUSY":
+        errorC(`Error: Resource busy '${pathFormater(e.path)}'`);
+        break;
+
+      case "EXDEV":
+        errorC("Error: Cannot rename across different devices");
+        break;
+
+      default:
+        errorC(`Error: ${e.message}`);
+    }
+  }
+}
