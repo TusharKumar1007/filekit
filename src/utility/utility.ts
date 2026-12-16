@@ -23,6 +23,21 @@ declare global {
 
   type ExtentionType = keyof typeof fileExtensions;
   type DuplicatesMap = Map<string, string[]>;
+
+  interface TimeOption {
+    time: boolean;
+  }
+
+  interface TreeOptions extends TimeOption {
+    apath: boolean;
+    rpath: boolean;
+    depth: string;
+  }
+
+  interface DeleteOptions extends TimeOption {
+    yes: boolean;
+    dryrun: boolean;
+  }
 }
 
 /**

@@ -39,7 +39,7 @@ type TreeEntry = {
 async function buildTree(
   path: string,
   wildcard: WildCard,
-  options: { depth: string },
+  options: Pick<TreeOptions, "depth">,
   depth: number = 0,
 ): Promise<TreeEntry[]> {
   const entries = await readdir(path);
@@ -77,7 +77,7 @@ async function buildTree(
 // Print the directory tree
 function printTree(
   entries: TreeEntry[],
-  options: { apath: boolean; rpath: string },
+  options: Pick<TreeOptions, "apath" | "rpath">,
   prefix = "",
 ): void {
   for (let idx = 0; idx < entries.length; idx++) {
@@ -109,7 +109,7 @@ function printTree(
 export async function findIn(
   path: string,
   wildCard: WildCard,
-  options: { apath: boolean; depth: string; rpath: string },
+  options: TreeOptions,
 ): Promise<void> {
   try {
     await fs.access(path);

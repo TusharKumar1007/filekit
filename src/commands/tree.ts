@@ -11,7 +11,7 @@ interface DirectoryStats {
 
 export async function printDirectory(
   path: string,
-  options: { apath: boolean; depth: string; rpath: string },
+  options: TreeOptions,
   prefix: string = "",
   depth: number = 0,
 ) {

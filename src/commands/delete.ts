@@ -4,8 +4,12 @@ import readline from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import { IsParent } from "../utility/utility.js";
 import { errorC, linksOrInfoC, sucessC, warningC } from "../utility/colors.js";
+import { printDirectory } from "./tree.js";
 
-export async function clear(path: string, options: { yes: boolean }) {
+export async function clear(
+  path: string,
+  options: DeleteOptions & TreeOptions,
+) {
   try {
     if (!path || !path.trim()) {
       throw new Error("Please provide a valid path.");
@@ -51,6 +55,15 @@ export async function clear(path: string, options: { yes: boolean }) {
       warningC(`'${linksOrInfoC(full_path, true)}' is already empty.`);
       return;
     }
+
+    if (options.dryrun) {
+      warningC("These files will be affected:");
+      await printDirectory(full_path, { ...options, depth: "0" });
+      return false;
+    }
+
+    let deletedFiles: number = 0;
+
     const res1 = readline.createInterface({
       input: stdin,
       output: stdout,
@@ -65,6 +78,7 @@ export async function clear(path: string, options: { yes: boolean }) {
         );
         if (userRes.toLowerCase() === "y") {
           await fs.rm(new_path, { recursive: true });
+          deletedFiles++;
         } else {
           warningC(`Operation rejected for: ${linksOrInfoC(new_path, true)}`);
         }
@@ -72,14 +86,21 @@ export async function clear(path: string, options: { yes: boolean }) {
     }
     res1.close();
 
-    sucessC(`Folder cleared at '${linksOrInfoC(full_path, true)}'`);
+    if (deletedFiles !== 0) {
+      sucessC(`Folder cleared at '${linksOrInfoC(full_path, true)}'`);
+    } else {
+      sucessC("No folder or files affected");
+    }
   } catch (e) {
     errorC(`Error: ${e instanceof Error ? e.message : "Unknown error"}`);
     process.exitCode = 1;
   }
 }
 
-export async function deleteAt(path: string, options: { yes: boolean }) {
+export async function deleteAt(
+  path: string,
+  options: DeleteOptions & TreeOptions,
+) {
   try {
     if (!path || !path.trim()) {
       throw new Error("Please provide a valid path.");
@@ -116,6 +137,11 @@ export async function deleteAt(path: string, options: { yes: boolean }) {
         `'${linksOrInfoC(full_path, true)}' is a symbolic link. Operation rejected.`,
       );
     }
+    if (options.dryrun) {
+      warningC("These files will be deleted");
+      await printDirectory(path, { ...options, depth: "0" });
+      return false;
+    }
 
     if (options.yes) {
       await fs.rm(full_path, { recursive: true });
@@ -128,7 +154,11 @@ export async function deleteAt(path: string, options: { yes: boolean }) {
       output: stdout,
     });
 
-    const userRes = (await res1.question(`Are you sure (y/n):`)).trim();
+    const userRes = (
+      await res1.question(
+        `Are you sure, you want to delete '${linksOrInfoC(full_path, true)}' (y/n):`,
+      )
+    ).trim();
     if (userRes.toLowerCase() === "y") {
       await fs.rm(full_path, { recursive: true });
 

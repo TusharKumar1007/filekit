@@ -126,6 +126,13 @@ program
   .argument("<path>", "Path to the folder you want to clear.")
   .option("--yes", "Clears without question")
   .option("--time", "outputs Execution time")
+  .option("--dryrun", "outputs affect of the operation, if ran")
+  .option("--apath", "Show 'absolute path' after every file | folder.")
+  .option("--rpath", "Show 'relative path' after every file | folder.")
+  .option(
+    "--depth <depth>",
+    "recursive to a certain depth. e.g --> filekit clear ./ --dryrun --depth 2",
+  )
   .action(async (filepath, options) => {
     await measureTime(async () => {
       await clear(filepath, options);
@@ -138,6 +145,13 @@ program
   .argument("<path>", "Path to the folder you want to delete.")
   .option("--yes", "Deletes without Question")
   .option("--time", "outputs Execution time")
+  .option("--dryrun", "outputs affect of the operation, if ran")
+  .option("--apath", "Show 'absolute path' after every file | folder.")
+  .option("--rpath", "Show 'relative path' after every file | folder.")
+  .option(
+    "--depth <depth>",
+    "recursive to a certain depth. e.g --> filekit delete ./ --dryrun --depth 2",
+  )
   .action(async (filepath, options) => {
     await measureTime(async () => {
       await deleteAt(filepath, options);
