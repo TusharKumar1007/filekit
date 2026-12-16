@@ -165,10 +165,10 @@ export const commandListObj = {
   ${chalk.cyan.bold("Renames a file or folder")}
 
   ${chalk.bgGreen.gray.bold("Usage:")}
-  filekit rename <FILE_PATH> <PATH_WITH_NAME>
+  filekit rename <FILE_PATH> <NEW_NAME_WITH_EXTENTION>
 
   ${chalk.bgCyan.greenBright.bold("Example:")}
-    filekit rename ./app/document.pdf ./app/doc.pdf
+    filekit rename ./app/document.pdf doc.pdf
   `,
 };
 
