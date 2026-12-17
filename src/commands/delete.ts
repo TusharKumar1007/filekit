@@ -3,7 +3,13 @@ import Path from "node:path";
 import readline from "node:readline/promises";
 import { stdin, stdout } from "node:process";
 import { IsParent } from "../utility/utility.js";
-import { errorC, linksOrInfoC, sucessC, warningC } from "../utility/colors.js";
+import {
+  customColorMessage,
+  errorC,
+  linksOrInfoC,
+  sucessC,
+  warningC,
+} from "../utility/colors.js";
 import { printDirectory } from "./tree.js";
 
 export async function clear(
@@ -139,7 +145,12 @@ export async function deleteAt(
     }
     if (options.dryrun) {
       warningC("These files will be deleted");
-      await printDirectory(path, { ...options, depth: "0" });
+      customColorMessage("#FD9353", `${options.apath ? full_path : path}`);
+      if (options.depth) {
+        await printDirectory(path, { ...options });
+      } else {
+        await printDirectory(path, { ...options, depth: "0" });
+      }
       return false;
     }
 

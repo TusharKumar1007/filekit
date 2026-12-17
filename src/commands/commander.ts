@@ -180,9 +180,10 @@ program
   .description(commandListObj.mkdir)
   .argument("[path]", "Path to the folder you want to create.", "./")
   .option("--time", "outputs Execution time")
+  .option("--dryrun", "outputs affect of the operation, if ran")
   .action(async (path: string, options) => {
     await measureTime(async () => {
-      await createFolder(path);
+      await createFolder(path,options);
     }, options.time);
   });
 program
@@ -191,8 +192,12 @@ program
   .argument("<path...>", "Path to the file you want to create.")
   .option("--force", "Builds the path to achive file creation.")
   .option("--time", "outputs Execution time")
+  .option("--dryrun", "outputs affect of the operation, if ran")
   .action(
-    async (paths: string[], option: { force: boolean; time: boolean }) => {
+    async (
+      paths: string[],
+      option: { force: boolean; time: boolean; dryrun: boolean },
+    ) => {
       await measureTime(async () => {
         await createFiles(paths, option);
       }, option.time);

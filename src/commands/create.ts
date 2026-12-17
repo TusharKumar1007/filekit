@@ -1,15 +1,25 @@
 import fs from "node:fs/promises";
 import Path from "node:path";
-import { errorC, linksOrInfoC, sucessC, warningC } from "../utility/colors.js";
+import {
+  customColorMessage,
+  errorC,
+  linksOrInfoC,
+  sucessC,
+  warningC,
+} from "../utility/colors.js";
+import chalk from "chalk";
 
-type CreateOptions = {
-  force: boolean;
-};
-
-export async function createFolder(path: string) {
+export async function createFolder(path: string, options: CreateOptions) {
   try {
     const full_path = Path.resolve(path);
+    if (options.dryrun) {
+      warningC(
+        `A folder will be created at: ${linksOrInfoC(Path.dirname(full_path), true)}`,
+      );
+      customColorMessage("#FD9353", `Folder name: ${Path.basename(full_path)}`);
 
+      return false;
+    }
     await fs.mkdir(full_path);
 
     sucessC(`Folder created at ${linksOrInfoC(full_path, true)}`);
@@ -31,6 +41,11 @@ async function createSingleFile(path: string, options: CreateOptions) {
   try {
     const file_path = Path.resolve(path);
     const dir_path = Path.dirname(file_path);
+
+    if (options.dryrun) {
+      linksOrInfoC(file_path);
+      return false;
+    }
 
     if (options.force) {
       await fs.mkdir(dir_path, { recursive: true });
@@ -72,7 +87,9 @@ export async function createFiles(paths: string[], options: CreateOptions) {
   }
 
   const results: boolean[] = [];
-
+  if (options.dryrun) {
+    warningC(`These files will be created: `);
+  }
   for (const path of paths) {
     results.push(await createSingleFile(path, options));
   }

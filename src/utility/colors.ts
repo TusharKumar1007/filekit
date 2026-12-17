@@ -84,3 +84,26 @@ export function greyC(message: string, doReturn: boolean = false) {
   }
   console.log(chalk.green(message));
 }
+
+
+/**
+ * Displays a message in custom color in the terminal.
+ *
+ * Useful for a flexible messages.
+ *
+ * @param hex - Color hex value. like #FD9353
+ * @param message - The message to display or colorize.
+ * @param doReturn - If `true`, returns the grey-colored message instead of printing it.
+ *                    Defaults to `false`.
+ * @returns The custom-colored message based on hex value if `doReturn` is `true`; otherwise, `undefined`.
+ */
+export function customColorMessage(
+  hex: string,
+  message: string,
+  doReturn: boolean = false,
+) {
+  if (doReturn) {
+    return chalk.hex(hex).bold(message);
+  }
+  console.log(chalk.hex(hex).bold(message));
+}

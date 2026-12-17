@@ -24,6 +24,11 @@ declare global {
   type ExtentionType = keyof typeof fileExtensions;
   type DuplicatesMap = Map<string, string[]>;
 
+  interface CreateOptions {
+    force: boolean;
+    dryrun: boolean;
+  }
+
   interface TimeOption {
     time: boolean;
   }
