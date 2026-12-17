@@ -1,9 +1,19 @@
 import fs from "node:fs/promises";
 import Path from "node:path";
-import { errorC, linksOrInfoC, sucessC } from "../utility/colors.js";
+import {
+  customColorMessage,
+  errorC,
+  linksOrInfoC,
+  sucessC,
+  warningC,
+} from "../utility/colors.js";
 import { pathFormater } from "../utility/utility.js";
 
-export async function rename(file_path: string, new_name: string) {
+export async function rename(
+  file_path: string,
+  new_name: string,
+  option: RenameOption,
+) {
   try {
     if (
       new_name.includes("/") ||
@@ -17,6 +27,13 @@ export async function rename(file_path: string, new_name: string) {
     const dir_name = Path.dirname(full_path);
     const new_name_path = Path.join(dir_name, new_name);
     await fs.access(full_path);
+
+    if (option.dryrun) {
+      warningC(
+        `'${customColorMessage("#FA699E", Path.basename(full_path),true)}' will be renamed to: '${customColorMessage("#FA699E", new_name,true)}'`,
+      );
+      return false;
+    }
 
     await fs.rename(full_path, new_name_path);
     sucessC(

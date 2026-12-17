@@ -7,7 +7,6 @@ import {
   sucessC,
   warningC,
 } from "../utility/colors.js";
-import chalk from "chalk";
 
 export async function createFolder(path: string, options: CreateOptions) {
   try {

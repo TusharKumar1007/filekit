@@ -1,16 +1,47 @@
 import fs from "node:fs/promises";
 import Path from "node:path";
+import {
+  customColorMessage,
+  errorC,
+  linksOrInfoC,
+  sucessC,
+  warningC,
+} from "../utility/colors.js";
 import { IsParent } from "../utility/utility.js";
-import { errorC, sucessC, warningC, linksOrInfoC } from "../utility/colors.js";
+import { printDirectory } from "./tree.js";
 
-export async function move(
-  src: string,
-  dest: string,
-  option: { force: boolean },
+export async function moveTo(
+  src: string[],
+  options: CopyOptions & TreeOptions,
 ) {
   try {
+    if (options.dryrun) {
+      warningC(
+        `These files will be moved to: ${linksOrInfoC(Path.resolve(options.to), true)} `,
+      );
+    }
+    for (let path of src) {
+      await move(path, options);
+    }
+  } catch (e: any) {
+    const code = e?.code?.toUpperCase();
+
+    if (code === "ENOENT") {
+      errorC(`Error: Invalid path '${e.path}'`);
+    } else if (code === "EEXIST") {
+      warningC(`Error: ${e.message}`);
+    } else {
+      errorC(`Error: ${e.message}`);
+    }
+
+    return false;
+  }
+}
+
+export async function move(src: string, option: CopyOptions & TreeOptions) {
+  try {
     const src_path = Path.resolve(src);
-    const dest_path = Path.resolve(dest);
+    const dest_path = Path.resolve(option.to);
 
     const src_info = await fs.lstat(src_path);
     const dest_info = await fs.lstat(dest_path);
@@ -49,6 +80,31 @@ export async function move(
       if (e.code !== "ENOENT") throw e;
     }
 
+    if (option.dryrun) {
+      customColorMessage(
+        "#FA699E",
+        `${src_info.isFile() ? (option.apath ? Path.resolve(src) : src) : Path.basename(src_path) + `${destExists ? ` ${customColorMessage("#FA3518", "(Overwrite)", true)}` : ""}`}`,
+      );
+
+      if (src_info.isDirectory()) {
+        if (option.depth) {
+          if (option.apath) {
+            await printDirectory(src_path, option);
+          } else {
+            await printDirectory(src, option);
+          }
+        } else {
+          if (option.apath) {
+            await printDirectory(src_path, { ...option, depth: "0" });
+          } else {
+            await printDirectory(src, { ...option, depth: "0" });
+          }
+        }
+      }
+
+      return false;
+    }
+
     if (destExists && !option.force) {
       const error: any = new Error(
         `File or folder already exists: '${linksOrInfoC(dest_move_path, true)}'. Use '--force' to overwrite matching files.`,
@@ -75,7 +131,7 @@ export async function move(
     }
 
     sucessC(
-      `${option.force ? "Overwrite happend when moved" : "Moved"} '${linksOrInfoC(src_path, true)}' to '${linksOrInfoC(dest_path, true)}'`,
+      `${option.force && destExists ? "Overwrite happend when moved" : "Moved"} '${linksOrInfoC(src_path, true)}' to '${linksOrInfoC(dest_path, true)}'`,
     );
 
     return true;

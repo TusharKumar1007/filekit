@@ -43,6 +43,15 @@ declare global {
     yes: boolean;
     dryrun: boolean;
   }
+
+  interface CopyOptions extends TimeOption {
+    force: boolean;
+    to: string;
+    dryrun: boolean;
+  }
+  interface RenameOption extends TimeOption {
+    dryrun: boolean;
+  }
 }
 
 /**

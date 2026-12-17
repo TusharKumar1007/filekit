@@ -4,12 +4,12 @@ import { errorC, linksOrInfoC, sucessC } from "../utility/colors.js";
 import { commandListObj } from "../utility/info.js";
 import { measureTime } from "../utility/timer.js";
 import { fileDetailPrinter } from "../utility/utility.js";
-import { copy } from "./copy.js";
+import { copy, copyTo } from "./copy.js";
 import { createFiles, createFolder } from "./create.js";
 import { clear, deleteAt } from "./delete.js";
 import { findIn } from "./find.js";
 import { getFileMetaDataObj } from "./info.js";
-import { move } from "./move.js";
+import { move, moveTo } from "./move.js";
 import { open, reveal } from "./open.js";
 import { printDirectory } from "./tree.js";
 import { Hash, verifyHash } from "./verify_hash.js";
@@ -160,21 +160,25 @@ program
 program
   .command("copy")
   .description(commandListObj.copy)
-  .argument("<source path>", "Path of the file or folder you want to copy.")
-  .argument("<destination path>", "Path to the folder you want to copy it to.")
+  .argument("<source path...>", "Path of the file or folder you want to copy.")
+  .requiredOption(
+    "--to <destination path>",
+    "Path to the folder you want to copy it to.",
+  )
   .option("--force", "Overwrites already existing file or folder.")
   .option("--time", "outputs Execution time")
-  .action(
-    async (
-      src: string,
-      dest: string,
-      options: { force: boolean; time: boolean },
-    ) => {
-      await measureTime(async () => {
-        await copy(src, dest, options);
-      }, options.time);
-    },
-  );
+  .option("--dryrun", "outputs affect of the operation, if ran")
+  .option("--apath", "Show 'absolute path' after every file | folder.")
+  .option("--rpath", "Show 'relative path' after every file | folder.")
+  .option(
+    "--depth <depth>",
+    "recursive to a certain depth. e.g --> filekit copy ./ --to ../dest/ --dryrun --depth 2",
+  )
+  .action(async (src: string[], options: CopyOptions & TreeOptions) => {
+    await measureTime(async () => {
+      await copyTo(src, options);
+    }, options.time);
+  });
 program
   .command("mkdir")
   .description(commandListObj.mkdir)
@@ -183,7 +187,7 @@ program
   .option("--dryrun", "outputs affect of the operation, if ran")
   .action(async (path: string, options) => {
     await measureTime(async () => {
-      await createFolder(path,options);
+      await createFolder(path, options);
     }, options.time);
   });
 program
@@ -206,21 +210,25 @@ program
 program
   .command("move")
   .description(commandListObj.move)
-  .argument("<source path>", "Path to the file or folder you want to move.")
-  .argument("<destination path>", "Path to the folder you want to move to.")
+  .argument("<source path...>", "Path to the file or folder you want to move.")
+  .requiredOption(
+    "--to <destination path>",
+    "Path to the folder you want to move to.",
+  )
   .option("--force", "Overwrites already existing file or folder")
   .option("--time", "outputs Execution time")
-  .action(
-    async (
-      src: string,
-      dest: string,
-      option: { force: boolean; time: boolean },
-    ) => {
-      await measureTime(async () => {
-        await move(src, dest, option);
-      }, option.time);
-    },
-  );
+  .option("--dryrun", "outputs affect of the operation, if ran")
+  .option("--apath", "Show 'absolute path' after every file | folder.")
+  .option("--rpath", "Show 'relative path' after every file | folder.")
+  .option(
+    "--depth <depth>",
+    "recursive to a certain depth. e.g --> filekit move ./ --to ../dest/ --dryrun --depth 2",
+  )
+  .action(async (src: string[], option: CopyOptions & TreeOptions) => {
+    await measureTime(async () => {
+      await moveTo(src, option);
+    }, option.time);
+  });
 program
   .command("duplicate")
   .description(commandListObj.duplicate)
@@ -277,9 +285,10 @@ program
   .argument("<path>", "Path to file or folder to rename")
   .argument("<new_name>", "New name to rename")
   .option("--time", "outputs Execution time")
-  .action(async (path: string, new_name: string, option) => {
+  .option("--dryrun", "outputs affect of the operation, if ran")
+  .action(async (path: string, new_name: string, option: RenameOption) => {
     await measureTime(async () => {
-      await rename(path, new_name);
+      await rename(path, new_name, option);
     }, option.time);
   });
 

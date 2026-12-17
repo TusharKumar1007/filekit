@@ -1,17 +1,48 @@
 import fs from "node:fs/promises";
 import Path from "node:path";
 import { IsParent } from "../utility/utility.js";
-import { sucessC, errorC, warningC, linksOrInfoC } from "../utility/colors.js";
+import {
+  sucessC,
+  errorC,
+  warningC,
+  linksOrInfoC,
+  customColorMessage,
+} from "../utility/colors.js";
+import { printDirectory } from "./tree.js";
 
-export async function copy(
-  src: string,
-  dest: string,
-  option: { force?: boolean } = {},
+export async function copyTo(
+  src: string[],
+  options: CopyOptions & TreeOptions,
 ) {
+  try {
+    if (options.dryrun) {
+      warningC(
+        `These files will be copied to: ${linksOrInfoC(Path.resolve(options.to), true)} `,
+      );
+    }
+    for (let path of src) {
+      await copy(path, options);
+    }
+  } catch (e: any) {
+    const code = e?.code?.toUpperCase();
+
+    if (code === "ENOENT") {
+      errorC(`Error: Invalid path '${e.path}'`);
+    } else if (code === "EEXIST") {
+      warningC(`Error: ${e.message}`);
+    } else {
+      errorC(`Error: ${e.message}`);
+    }
+
+    return false;
+  }
+}
+
+export async function copy(src: string, option: CopyOptions & TreeOptions) {
   option.force = option.force ?? false;
   try {
     const src_path = Path.resolve(src);
-    const dest_path = Path.resolve(dest);
+    const dest_path = Path.resolve(option.to);
 
     const src_info = await fs.lstat(src_path);
 
@@ -32,6 +63,33 @@ export async function copy(
       throw new Error(
         `Cannot copy '${linksOrInfoC(src_path, true)}' into itself.`,
       );
+    }
+
+    if (option.dryrun) {
+      customColorMessage(
+        "#FA699E",
+        `${src_info.isFile() ? (option.apath ? Path.resolve(src) : src) : Path.basename(src_path)}`,
+      );
+
+      if (src_info.isDirectory()) {
+        if (option.depth) {
+          if (option.apath) {
+            await printDirectory(src_path, option);
+          } else {
+            await printDirectory(src, option);
+          }
+        } else {
+          if(option.apath){
+
+            await printDirectory(src_path, { ...option, depth: "0" });
+          }else{
+            await printDirectory(src, { ...option, depth: "0" });
+            
+          }
+        }
+      }
+
+      return false;
     }
 
     await fs.mkdir(dest_path, { recursive: true });
