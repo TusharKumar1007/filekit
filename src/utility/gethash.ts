@@ -19,3 +19,52 @@ export async function getHash(path: string, algorithm: string = "sha256") {
   }
   return hash.digest("hex");
 }
+
+export function useHashAlgo(algorithms: string[]) {
+  let algo = "sha256";
+
+  for (const algorithm of algorithms) {
+    switch (algorithm) {
+      case "md5":
+        algo = "md5";
+        break;
+
+      case "sha256":
+        algo = "sha256";
+        break;
+
+      case "sha512":
+        algo = "sha512";
+        break;
+
+      case "sha1":
+        algo = "sha1";
+        break;
+
+      case "sha384":
+        algo = "sha384";
+        break;
+
+      case "sha224":
+        algo = "sha224";
+        break;
+
+      case "sha3256":
+        algo = "sha3-256";
+        break;
+
+      case "blake2b512":
+        algo = "blake2b512";
+        break;
+
+      case "blake2s256":
+        algo = "blake2s256";
+        break;
+
+      default:
+        algo = "sha256";
+    }
+  }
+
+  return algo;
+}

@@ -54,11 +54,13 @@ export async function verifyHash(
     sucessC("Compairing hash");
 
     const hash = await Hash(full_path, algorithm);
-    linksOrInfoC(`Hash: ${hash}`);
+    linksOrInfoC(`${algorithm}: ${hash}`);
     if (hash === option.hash) {
-      sucessC(`Hash Matches`);
+      sucessC(`${algorithm} Hash Matches`);
     } else {
-      warningC(`Hash does not matches, file may be changed or corrupted.`);
+      warningC(
+        `${algorithm} Hash does not matches, file may be changed or corrupted.`,
+      );
     }
     return true;
   } catch (e: any) {

@@ -14,6 +14,7 @@ import { open, reveal } from "./open.js";
 import { printDirectory } from "./tree.js";
 import { Hash, verifyHash } from "./verify_hash.js";
 import { rename } from "./rename.js";
+import { useHashAlgo } from "../utility/gethash.js";
 
 const program = new Command();
 
@@ -261,42 +262,7 @@ program
   .option("--blake2s256", "Use BLAKE2s256 algorithm")
   .action(async (path: string, option: HashOption) => {
     await measureTime(async () => {
-      let algo = "sha256";
-
-      const keys = Object.keys(option);
-      keys.forEach((key) => {
-        switch (key) {
-          case "md5":
-            algo = "md5";
-            break;
-
-          case "sha256":
-            algo = "sha256";
-            break;
-          case "sha512":
-            algo = "sha512";
-            break;
-          case "sha1":
-            algo = "sha1";
-            break;
-          case "sha384":
-            algo = "sha384";
-            break;
-          case "sha224":
-            algo = "sha224";
-            break;
-          case "sha3256":
-            algo = "sha3-256";
-            break;
-          case "blake2b512":
-            algo = "blake2b512";
-            break;
-          case "blake2s256":
-            algo = "blake2s256";
-            break;
-        }
-      });
-
+      const algo = useHashAlgo(Object.keys(option));
       await Hash(path, algo, true);
     }, option.time);
   });
@@ -309,12 +275,18 @@ program
     "takes in a hash after --hash. e.g --> --hash <qw234rrf....>",
   )
   .option("--time", "outputs Execution time")
+  .option("--md5", "Use MD5 algorithm")
   .option("--sha256", "Use SHA-256 algorithm")
   .option("--sha512", "Use SHA-512 algorithm")
-  .option("--md5", "Use MD5 algorithm")
+  .option("--sha1", "Use SHA-1 algorithm")
+  .option("--sha384", "Use SHA-384 algorithm")
+  .option("--sha224", "Use SHA-224 algorithm")
+  .option("--sha3-256", "Use SHA3-256 algorithm")
+  .option("--blake2b512", "Use BLAKE2b512 algorithm")
+  .option("--blake2s256", "Use BLAKE2s256 algorithm")
   .action(async (path: string, option) => {
     await measureTime(async () => {
-      const algo = option.md5 ? "md5" : option.sha512 ? "sha512" : "sha256";
+      const algo = useHashAlgo(Object.keys(option));
 
       await verifyHash(path, algo, option);
     }, option.time);
