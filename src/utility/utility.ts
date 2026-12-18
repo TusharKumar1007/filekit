@@ -52,6 +52,18 @@ declare global {
   interface RenameOption extends TimeOption {
     dryrun: boolean;
   }
+
+  interface HashOption extends TimeOption {
+    sha256: boolean;
+    sha512: boolean;
+    md5: boolean;
+    sha1: boolean;
+    sha384: boolean;
+    sha224: boolean;
+    sha3256: boolean;
+    blake2b512: boolean;
+    blake2s256: boolean;
+  }
 }
 
 /**

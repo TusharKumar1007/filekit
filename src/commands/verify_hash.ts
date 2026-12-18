@@ -21,7 +21,7 @@ export async function Hash(
     }
     const hash = await getHash(full_path, algorithm);
     if (log) {
-      linksOrInfoC(`Hash: ${hash}`);
+      linksOrInfoC(`${algorithm}: ${hash}`);
     }
     return hash;
   } catch (e: any) {
