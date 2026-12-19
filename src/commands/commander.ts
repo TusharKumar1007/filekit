@@ -25,6 +25,7 @@ program
 
 program
   .command("info")
+  .alias("i")
   .description(commandListObj.info)
   .option("--json", "outputs in JSON format")
   .option("--kb", "outputs size in  kb")
@@ -101,6 +102,7 @@ program
 
 program
   .command("open")
+  .alias("op")
   .description(commandListObj.open)
   .argument("[path]", "Path of File or folder you want open", "./")
   .option("--time", "outputs Execution time")
@@ -112,6 +114,7 @@ program
 
 program
   .command("reveal")
+  .alias("rvl")
   .description(commandListObj.reveal)
   .argument("[path]", "Reveals the file in folder", "./")
   .option("--time", "outputs Execution time")
@@ -123,6 +126,7 @@ program
 
 program
   .command("clear")
+  .alias("cls")
   .description(commandListObj.clear)
   .argument("<path>", "Path to the folder you want to clear.")
   .option("--yes", "Clears without question")
@@ -142,6 +146,7 @@ program
 
 program
   .command("delete")
+  .alias("del")
   .description(commandListObj.delete)
   .argument("<path>", "Path to the folder you want to delete.")
   .option("--yes", "Deletes without Question")
@@ -160,6 +165,7 @@ program
   });
 program
   .command("copy")
+  .alias("cp")
   .description(commandListObj.copy)
   .argument("<source path...>", "Path of the file or folder you want to copy.")
   .requiredOption(
@@ -193,6 +199,7 @@ program
   });
 program
   .command("touch")
+  .alias('t')
   .description(commandListObj.touch)
   .argument("<path...>", "Path to the file you want to create.")
   .option("--force", "Builds the path to achive file creation.")
@@ -210,6 +217,7 @@ program
   );
 program
   .command("move")
+  .alias("mv")
   .description(commandListObj.move)
   .argument("<source path...>", "Path to the file or folder you want to move.")
   .requiredOption(
@@ -232,6 +240,7 @@ program
   });
 program
   .command("duplicate")
+  .alias("dup")
   .description(commandListObj.duplicate)
   .argument(
     "[path]",
@@ -248,6 +257,7 @@ program
   });
 program
   .command("hash")
+  .alias("h")
   .description(commandListObj.hash)
   .argument("<path>", "Path to the file")
   .option("--time", "outputs Execution time")
@@ -268,6 +278,7 @@ program
   });
 program
   .command("verify")
+  .alias("vh")
   .description(commandListObj.verify)
   .argument("<path>", "Path to the file")
   .requiredOption(
@@ -294,6 +305,7 @@ program
 
 program
   .command("rename")
+  .alias("re")
   .description(commandListObj.rename)
   .argument("<path>", "Path to file or folder to rename")
   .argument("<new_name>", "New name to rename")
