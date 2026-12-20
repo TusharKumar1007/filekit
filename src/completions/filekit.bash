@@ -6,14 +6,19 @@ _filekit_completions() {
         prev="${COMP_WORDS[COMP_CWORD-1]}"
     fi
 
-    local commands="info tree findin open reveal clear delete copy mkdir touch move duplicate hash verify help"
+    local commands="info tree findin open reveal clear delete copy mkdir touch move duplicate hash verify rename help"
     local global_opts="-h --help -V --version"
+    local hash_opts="--md5 --sha256 --sha512 --sha1 --sha384 --sha224 --sha3-256 --blake2b512 --blake2s256"
 
     # Find the subcommand (first non-option word after filekit)
     subcmd=""
     for (( i = 1; i < COMP_CWORD; i++ )); do
         case "${COMP_WORDS[i]}" in
-            -*) ;;
+            --hash|--depth|--to)
+                ((i++))
+                ;;
+            -*)
+                ;;
             *)
                 subcmd="${COMP_WORDS[i]}"
                 break
@@ -30,34 +35,48 @@ _filekit_completions() {
         return 0
     fi
 
-    if [[ "$subcmd" == "verify" && "$prev" == "--hash" ]]; then
-        COMPREPLY=()
-        return 0
-    fi
+    # Options that expect a non-path value
+    case "$prev" in
+        --hash|--depth)
+            COMPREPLY=()
+            return 0
+            ;;
+        --to)
+            # Defer destination path completion to readline
+            COMPREPLY=()
+            return 0
+            ;;
+    esac
 
     if [[ "$cur" == -* ]]; then
         local opts="-h --help"
         case "$subcmd" in
-            info)
+            info|i)
                 opts="--json --kb --mb --gb --time $opts"
                 ;;
             tree|findin)
-                opts="--rpath --apath --time $opts"
+                opts="--apath --rpath --depth --time $opts"
                 ;;
-            clear|delete)
-                opts="--yes --time $opts"
+            clear|cls|delete|del)
+                opts="--yes --dryrun --apath --rpath --depth --time $opts"
                 ;;
-            copy|touch|move)
-                opts="--force --time $opts"
+            copy|cp|move|mv)
+                opts="--to --force --dryrun --apath --rpath --depth --time $opts"
                 ;;
-            hash)
-                opts="--sha256 --sha512 --md5 --time $opts"
+            mkdir|rename|re)
+                opts="--dryrun --time $opts"
                 ;;
-            verify)
-                opts="--hash --sha256 --sha512 --md5 --time $opts"
+            touch|t)
+                opts="--force --dryrun --time $opts"
                 ;;
-            open|reveal|mkdir|duplicate)
+            open|op|reveal|rvl|duplicate|dup)
                 opts="--time $opts"
+                ;;
+            hash|h)
+                opts="$hash_opts --time $opts"
+                ;;
+            verify|vh)
+                opts="--hash $hash_opts --time $opts"
                 ;;
             help)
                 opts=""
@@ -69,7 +88,7 @@ _filekit_completions() {
 
     case "$subcmd" in
         help)
-            COMPREPLY=( $(compgen -W "info tree findin open reveal clear delete copy mkdir touch move duplicate hash verify" -- "$cur") )
+            COMPREPLY=( $(compgen -W "info tree findin open reveal clear delete copy mkdir touch move duplicate hash verify rename" -- "$cur") )
             ;;
         *)
             # Defer path completion to readline (-o bashdefault -o default) so spaces,
