@@ -10,3 +10,4 @@ release/
 installer/
 dev_notes*
 filekit_ghost.ico
+benchmark.js

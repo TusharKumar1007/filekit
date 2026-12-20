@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import Path from "node:path";
+import pLimit from "p-limit";
 import {
   customColorMessage,
   errorC,
@@ -15,14 +16,13 @@ export async function moveTo(
   options: CopyOptions & TreeOptions,
 ) {
   try {
+    const limit = pLimit(2);
     if (options.dryrun) {
       warningC(
         `These files will be moved to: ${linksOrInfoC(Path.resolve(options.to), true)} `,
       );
     }
-    for (let path of src) {
-      await move(path, options);
-    }
+    await Promise.all(src.map((path) => limit(() => move(path, options))));
   } catch (e: any) {
     const code = e?.code?.toUpperCase();
 
@@ -113,8 +113,7 @@ export async function move(src: string, option: CopyOptions & TreeOptions) {
       error.code = "EEXIST";
       throw error;
     }
-
-    // File overwrite
+    
     if (destExists && option.force) {
       await fs.cp(src_path, dest_move_path, {
         recursive: true,
@@ -127,9 +126,25 @@ export async function move(src: string, option: CopyOptions & TreeOptions) {
         force: true,
       });
     } else {
-      await fs.rename(src_path, dest_move_path);
-    }
+      try {
+        await fs.rename(src_path, dest_move_path);
+      } catch (error: any) {
+        if (error.code !== "EXDEV") {
+          throw error;
+        }
 
+        await fs.cp(src_path, dest_move_path, {
+          recursive: true,
+          errorOnExist: true,
+          force: false,
+        });
+
+        await fs.rm(src_path, {
+          recursive: true,
+          force: true,
+        });
+      }
+    }
     sucessC(
       `${option.force && destExists ? "Overwrite happend when moved" : "Moved"} '${linksOrInfoC(src_path, true)}' to '${linksOrInfoC(dest_path, true)}'`,
     );

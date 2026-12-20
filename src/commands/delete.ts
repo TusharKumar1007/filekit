@@ -77,6 +77,7 @@ export async function clear(
     for (const item of entries) {
       const new_path = Path.join(full_path, item);
       if (options.yes) {
+        deletedFiles++;
         await fs.rm(new_path, { recursive: true });
       } else {
         const userRes = await res1.question(

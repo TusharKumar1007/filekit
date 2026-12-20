@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import Path from "node:path";
+import pLimit from "p-limit";
 import { IsParent } from "../utility/utility.js";
 import {
   sucessC,
@@ -15,14 +16,14 @@ export async function copyTo(
   options: CopyOptions & TreeOptions,
 ) {
   try {
+    const limit = pLimit(2);
     if (options.dryrun) {
       warningC(
         `These files will be copied to: ${linksOrInfoC(Path.resolve(options.to), true)} `,
       );
     }
-    for (let path of src) {
-      await copy(path, options);
-    }
+
+    await Promise.all(src.map((path) => limit(() => copy(path, options))));
   } catch (e: any) {
     const code = e?.code?.toUpperCase();
 
@@ -79,12 +80,10 @@ export async function copy(src: string, option: CopyOptions & TreeOptions) {
             await printDirectory(src, option);
           }
         } else {
-          if(option.apath){
-
+          if (option.apath) {
             await printDirectory(src_path, { ...option, depth: "0" });
-          }else{
+          } else {
             await printDirectory(src, { ...option, depth: "0" });
-            
           }
         }
       }
