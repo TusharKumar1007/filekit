@@ -93,7 +93,7 @@ export function greyC(message: string, doReturn: boolean = false) {
  *
  * @param hex - Color hex value. like #FD9353
  * @param message - The message to display or colorize.
- * @param doReturn - If `true`, returns the grey-colored message instead of printing it.
+ * @param doReturn - If `true`, returns the custom-colored message instead of printing it.
  *                    Defaults to `false`.
  * @returns The custom-colored message based on hex value if `doReturn` is `true`; otherwise, `undefined`.
  */

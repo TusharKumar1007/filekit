@@ -13,7 +13,7 @@ import { move, moveTo } from "./move.js";
 import { open, reveal } from "./open.js";
 import { printDirectory } from "./tree.js";
 import { Hash, verifyHash } from "./verify_hash.js";
-import { rename } from "./rename.js";
+import { batchRename, rename } from "./rename.js";
 import { useHashAlgo } from "../utility/gethash.js";
 
 const program = new Command();
@@ -199,7 +199,7 @@ program
   });
 program
   .command("touch")
-  .alias('t')
+  .alias("t")
   .description(commandListObj.touch)
   .argument("<path...>", "Path to the file you want to create.")
   .option("--force", "Builds the path to achive file creation.")
@@ -314,6 +314,22 @@ program
   .action(async (path: string, new_name: string, option: RenameOption) => {
     await measureTime(async () => {
       await rename(path, new_name, option);
+    }, option.time);
+  });
+program
+  .command("batch-rename")
+  .alias("bre")
+  .description(commandListObj.batch_rename)
+  .argument("<path>", "Path to folder to rename it's content")
+  .requiredOption(
+    "--prefix <prefix>",
+    "prefix to rename file with adeed string at start",
+  )
+  .option("--time", "outputs Execution time")
+  .option("--dryrun", "outputs affect of the operation, if ran")
+  .action(async (path: string, option: BatchRenameOption) => {
+    await measureTime(async () => {
+      await batchRename(path, option);
     }, option.time);
   });
 

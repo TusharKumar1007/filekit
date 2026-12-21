@@ -20,6 +20,11 @@ export async function getHash(path: string, algorithm: string = "sha256") {
   return hash.digest("hex");
 }
 
+/**
+ * A function that takes in list of hasing algorithm and returns a single algorithm to use while  hashing
+ * @param algorithms - Array or list of hashing algorithm
+ * @returns Algorithm based on user options
+ */
 export function useHashAlgo(algorithms: string[]) {
   let algo = "sha256";
 

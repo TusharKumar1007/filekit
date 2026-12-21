@@ -170,6 +170,15 @@ export const commandListObj = {
   ${chalk.bgCyan.greenBright.bold("Example:")}
     filekit rename ./app/document.pdf doc.pdf
   `,
+  batch_rename: `
+  ${chalk.cyan.bold("Renames all files inside a folder with a prefix added to it.")}
+
+  ${chalk.bgGreen.gray.bold("Usage:")}
+  filekit batch-rename <FOLDER_PATH> --prefix IMP_
+
+  ${chalk.bgCyan.greenBright.bold("Example:")}
+    filekit batch-rename ./documents --prefix IMP_
+  `,
 };
 
 export const fileExtensions = {

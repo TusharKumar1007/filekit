@@ -30,7 +30,7 @@ export async function rename(
 
     if (option.dryrun) {
       warningC(
-        `'${customColorMessage("#FA699E", Path.basename(full_path),true)}' will be renamed to: '${customColorMessage("#FA699E", new_name,true)}'`,
+        `'${customColorMessage("#FA699E", Path.basename(full_path), true)}' will be renamed to: '${customColorMessage("#FA699E", new_name, true)}'`,
       );
       return false;
     }
@@ -38,6 +38,77 @@ export async function rename(
     await fs.rename(full_path, new_name_path);
     sucessC(
       `Renamed ${linksOrInfoC(pathFormater(file_path), true)} to ${linksOrInfoC(new_name, true)}`,
+    );
+  } catch (e: any) {
+    const code = e?.code?.toUpperCase();
+
+    switch (code) {
+      case "ENOENT":
+        errorC(`Error: Invalid path '${pathFormater(e.path)}'`);
+        break;
+
+      case "EACCES":
+        errorC(`Error: Permission denied '${pathFormater(e.path)}'`);
+        break;
+
+      case "EPERM":
+        errorC(`Error: Operation not permitted '${pathFormater(e.path)}'`);
+        break;
+
+      case "EBUSY":
+        errorC(`Error: Resource busy '${pathFormater(e.path)}'`);
+        break;
+
+      case "EXDEV":
+        errorC("Error: Cannot rename across different devices");
+        break;
+
+      default:
+        errorC(`Error: ${e.message}`);
+    }
+  }
+}
+
+export async function batchRename(path: string, options: BatchRenameOption) {
+  try {
+    const full_path = Path.resolve(path);
+    const stats = await fs.lstat(full_path);
+
+    if (stats.isFile() || stats.isSymbolicLink()) {
+      throw new Error(
+        `Path leads to a file: ${linksOrInfoC(full_path, true)}, Use rename command insted. `,
+      );
+    }
+
+    const items = await fs.readdir(path);
+    if (items.length === 0) {
+      linksOrInfoC("The folder is empty");
+      return false;
+    }
+    if (options.dryrun) {
+      customColorMessage("#FE8504", "These files will be affected: ");
+    }
+
+    await Promise.all(
+      items.map(async (file) => {
+        const file_path = Path.join(full_path, file);
+        const file_stats = await fs.lstat(file_path);
+        if (file_stats.isDirectory() || file_stats.isSymbolicLink()) {
+        } else {
+          const new_name = options.prefix + file;
+          if (options.dryrun) {
+            customColorMessage(
+              "#EC5F4A",
+              `   Rename ${linksOrInfoC(file, true)} to ${linksOrInfoC(new_name, true)}`,
+            );
+            return false;
+          }
+          await rename(file_path, new_name, {
+            dryrun: options.dryrun,
+            time: options.time,
+          });
+        }
+      }),
     );
   } catch (e: any) {
     const code = e?.code?.toUpperCase();
