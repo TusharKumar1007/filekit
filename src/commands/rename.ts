@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import Path from "node:path";
+import pLimit from "p-limit";
 import {
   customColorMessage,
   errorC,
@@ -71,6 +72,7 @@ export async function rename(
 
 export async function batchRename(path: string, options: BatchRenameOption) {
   try {
+    const limit = pLimit(5);
     const full_path = Path.resolve(path);
     const stats = await fs.lstat(full_path);
 
@@ -83,32 +85,36 @@ export async function batchRename(path: string, options: BatchRenameOption) {
     const items = await fs.readdir(path);
     if (items.length === 0) {
       linksOrInfoC("The folder is empty");
-      return false;
+      return;
     }
     if (options.dryrun) {
       customColorMessage("#FE8504", "These files will be affected: ");
     }
 
     await Promise.all(
-      items.map(async (file) => {
-        const file_path = Path.join(full_path, file);
-        const file_stats = await fs.lstat(file_path);
-        if (file_stats.isDirectory() || file_stats.isSymbolicLink()) {
-        } else {
+      items.map((file) =>
+        limit(async () => {
+          const file_path = Path.join(full_path, file);
+          const file_stats = await fs.lstat(file_path);
+          if (file_stats.isDirectory() || file_stats.isSymbolicLink()) {
+            return;
+          }
+
           const new_name = options.prefix + file;
+
           if (options.dryrun) {
             customColorMessage(
               "#EC5F4A",
               `   Rename ${linksOrInfoC(file, true)} to ${linksOrInfoC(new_name, true)}`,
             );
-            return false;
+            return;
           }
           await rename(file_path, new_name, {
             dryrun: options.dryrun,
             time: options.time,
           });
-        }
-      }),
+        }),
+      ),
     );
   } catch (e: any) {
     const code = e?.code?.toUpperCase();
