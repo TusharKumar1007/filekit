@@ -177,7 +177,9 @@ export const commandListObj = {
   filekit batch-rename <FOLDER_PATH> --prefix IMP_
 
   ${chalk.bgCyan.greenBright.bold("Example:")}
-    filekit batch-rename ./documents --prefix IMP_
+    filekit batch-rename ./documents --prefix IMP_ ---> adds prefix to file names
+    filekit batch-rename ./documents --replace IMP_ VID_ ---> replaces first match. Usage <provide what to change> <provide with what to change>
+    filekit batch-rename ./documents --lowercase ---> lowercase file names.
   `,
 };
 

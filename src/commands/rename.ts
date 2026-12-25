@@ -91,31 +91,97 @@ export async function batchRename(path: string, options: BatchRenameOption) {
       customColorMessage("#FE8504", "These files will be affected: ");
     }
 
-    await Promise.all(
-      items.map((file) =>
-        limit(async () => {
-          const file_path = Path.join(full_path, file);
-          const file_stats = await fs.lstat(file_path);
-          if (file_stats.isDirectory() || file_stats.isSymbolicLink()) {
-            return;
-          }
+    if (options.lowercase) {
+      await Promise.all(
+        items.map((file) =>
+          limit(async () => {
+            const file_path = Path.join(full_path, file);
+            const file_stats = await fs.lstat(file_path);
+            if (file_stats.isDirectory() || file_stats.isSymbolicLink()) {
+              return;
+            }
+            const new_name: string = file.toLowerCase();
 
-          const new_name = options.prefix + file;
+            if (options.dryrun) {
+              customColorMessage(
+                "#EC5F4A",
+                `   Rename ${linksOrInfoC(file, true)} to ${linksOrInfoC(new_name, true)}`,
+              );
+              return;
+            }
+            await rename(file_path, new_name, {
+              dryrun: options.dryrun,
+              time: options.time,
+            });
+          }),
+        ),
+      );
+    }
+    if (options.replace) {
+      await Promise.all(
+        items.map((file) =>
+          limit(async () => {
+            const file_path = Path.join(full_path, file);
+            const file_stats = await fs.lstat(file_path);
+            if (file_stats.isDirectory() || file_stats.isSymbolicLink()) {
+              return;
+            }
+            const replace_item = options.replace[0] as string;
+            const replace_with = options.replace[1] as string;
+            let new_name: string = "";
+            if (file.includes(replace_item)) {
+              new_name = file.replace(
+                replace_item.trim(),
+                replace_with ? replace_with.trim() : "",
+              );
+            } else {
+              return;
+            }
 
-          if (options.dryrun) {
-            customColorMessage(
-              "#EC5F4A",
-              `   Rename ${linksOrInfoC(file, true)} to ${linksOrInfoC(new_name, true)}`,
-            );
-            return;
-          }
-          await rename(file_path, new_name, {
-            dryrun: options.dryrun,
-            time: options.time,
-          });
-        }),
-      ),
-    );
+            if (options.dryrun) {
+              customColorMessage(
+                "#EC5F4A",
+                `   Rename ${linksOrInfoC(file, true)} to ${linksOrInfoC(new_name, true)}`,
+              );
+              return;
+            }
+            await rename(file_path, new_name, {
+              dryrun: options.dryrun,
+              time: options.time,
+            });
+          }),
+        ),
+      );
+    }
+    if (options.prefix) {
+      const items = await fs.readdir(path);
+
+      await Promise.all(
+        items.map((file) =>
+          limit(async () => {
+            const file_path = Path.join(full_path, file);
+            const file_stats = await fs.lstat(file_path);
+            if (file_stats.isDirectory() || file_stats.isSymbolicLink()) {
+              return;
+            }
+
+            const new_name = options.prefix + file;
+
+            if (options.dryrun) {
+              customColorMessage(
+                "#EC5F4A",
+                `   Rename ${linksOrInfoC(file, true)} to ${linksOrInfoC(new_name, true)}`,
+              );
+              return;
+            }
+            await rename(file_path, new_name, {
+              dryrun: options.dryrun,
+              time: options.time,
+            });
+          }),
+        ),
+      );
+    }
   } catch (e: any) {
     const code = e?.code?.toUpperCase();
 

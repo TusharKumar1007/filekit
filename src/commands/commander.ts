@@ -321,10 +321,12 @@ program
   .alias("bre")
   .description(commandListObj.batch_rename)
   .argument("<path>", "Path to folder to rename it's content")
-  .requiredOption(
+  .option(
     "--prefix <prefix>",
     "prefix to rename file with adeed string at start",
   )
+  .option("--replace <args...>", "String to replace and its replacement")
+  .option("--lowercase", "converts all file name to lowercase.")
   .option("--time", "outputs Execution time")
   .option("--dryrun", "outputs affect of the operation, if ran")
   .action(async (path: string, option: BatchRenameOption) => {

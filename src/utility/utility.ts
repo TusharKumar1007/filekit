@@ -52,8 +52,10 @@ declare global {
   interface RenameOption extends TimeOption {
     dryrun: boolean;
   }
-  interface BatchRenameOption extends TimeOption,RenameOption {
+  interface BatchRenameOption extends TimeOption, RenameOption {
     prefix: string;
+    replace: string;
+    lowercase: boolean;
   }
 
   interface HashOption extends TimeOption {
