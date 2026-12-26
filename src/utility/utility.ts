@@ -56,6 +56,7 @@ declare global {
     prefix: string;
     replace: string;
     lowercase: boolean;
+    extention: string;
   }
 
   interface HashOption extends TimeOption {

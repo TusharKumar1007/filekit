@@ -327,6 +327,7 @@ program
   )
   .option("--replace <args...>", "String to replace and its replacement")
   .option("--lowercase", "converts all file name to lowercase.")
+  .option("--extention <extention>", "changes the extention of files")
   .option("--time", "outputs Execution time")
   .option("--dryrun", "outputs affect of the operation, if ran")
   .action(async (path: string, option: BatchRenameOption) => {

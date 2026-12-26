@@ -117,6 +117,43 @@ export async function batchRename(path: string, options: BatchRenameOption) {
         ),
       );
     }
+    if (options.extention) {
+      await Promise.all(
+        items.map((file) =>
+          limit(async () => {
+            const file_path = Path.join(full_path, file);
+            const file_stats = await fs.lstat(file_path);
+            if (file_stats.isDirectory() || file_stats.isSymbolicLink()) {
+              return;
+            }
+            const basename = Path.basename(file);
+            if (
+              basename.substring(basename.lastIndexOf(".")) ===
+              "." + options.extention
+            ) {
+              return;
+            }
+
+            const new_name =
+              basename.substring(0, basename.lastIndexOf(".")) +
+              "." +
+              options.extention;
+
+            if (options.dryrun) {
+              customColorMessage(
+                "#EC5F4A",
+                `   Rename ${linksOrInfoC(file, true)} to ${linksOrInfoC(new_name, true)}`,
+              );
+              return;
+            }
+            await rename(file_path, new_name, {
+              dryrun: options.dryrun,
+              time: options.time,
+            });
+          }),
+        ),
+      );
+    }
     if (options.replace) {
       await Promise.all(
         items.map((file) =>
